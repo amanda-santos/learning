@@ -112,6 +112,24 @@
   it into the DOM. Micro-frontends do the same thing with whole UI slices.
 </div>
 
+<h3>What ESI actually looks like</h3>
+<p>
+  Edge-side composition is abstract until you see the markup. With <strong>ESI (Edge Side Includes)</strong>
+  you write a page template with placeholder tags, and the <strong>CDN</strong> fetches each fragment and
+  substitutes it in <em>before</em> sending the page to the browser:
+</p>
+<pre style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; background: var(--card-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 0.9rem 1.1rem; overflow-x: auto;">&lt;body&gt;
+  &lt;esi:include src="https://cdn.acme.com/header" /&gt;
+  &lt;esi:include src="https://cdn.acme.com/catalog" /&gt;
+  &lt;esi:include src="https://cdn.acme.com/footer" /&gt;
+&lt;/body&gt;</pre>
+<p>
+  The browser never sees the <code>esi:include</code> tags — it receives one already-stitched HTML page.
+  Each <code>src</code> points at a micro-frontend served from the edge. The catch the book flags: every
+  CDN implements ESI a little differently, so a multi-CDN strategy (or moving providers) can force
+  refactors. That portability cost is the main reason ESI stays niche.
+</p>
+
 <h2>Routing: who picks which slice to load?</h2>
 <p>
   Routing decides <em>which</em> view to show. It is <strong>closely tied to composition</strong> — the
