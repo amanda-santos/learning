@@ -231,3 +231,30 @@ figcaption {
   font-size: 0.82rem; color: var(--muted); margin: 0 0 0.4rem;
 }
 .crumbs a { color: var(--muted); }
+
+/* ---- Shared site navigation header (injected by site-nav.js) ---- */
+.site-nav {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(8px);
+  backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--rule);
+  /* pull out of the body's own max-width padding so the bar spans full width */
+  margin: -3.5rem -1.5rem 2rem;
+  padding: 0.6rem 1.5rem;
+}
+.site-nav-inner {
+  max-width: var(--max); margin: 0 auto;
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.85rem;
+  /* leave room on the right for the fixed theme toggle */
+  padding-right: 6.5rem;
+}
+.site-nav-link {
+  color: var(--muted); text-decoration: none; border: 0;
+  padding: 0.15rem 0.1rem;
+}
+.site-nav-link:hover { color: var(--accent); }
+.site-nav-sep { color: var(--rule); }
+@media print { .site-nav { display: none; } body { padding-top: 3.5rem; } }
