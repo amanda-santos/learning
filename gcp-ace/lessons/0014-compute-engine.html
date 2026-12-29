@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 14 · Compute Engine</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Virtual Machines and Networks · Lesson 2</p>
+<h1>Compute Engine</h1>
+<p>
+  Your goal for this lesson: describe <strong>what Compute Engine is</strong> (Google Cloud's IaaS VMs) and,
+  crucially, pick the right <strong>pricing option</strong> for a workload. The sustained vs committed vs
+  Spot trade-off is one of the most tested things in the whole exam.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  Compute Engine is the "rent a server" building block. Knowing its pricing levers is how you keep your
+  lab credits alive — and how you'd justify costs on a real team.
+</div>
+
+<h2>What it is</h2>
+<p>
+  Create and run <strong>VMs on Google infrastructure</strong> — no upfront investment, thousands of vCPUs,
+  consistent performance. Each VM is a <strong>full operating system</strong>, configured like a physical
+  server: CPU, memory, storage type/amount, and OS.
+</p>
+<div class="cards">
+  <div class="card"><span class="n">1</span><h4>Create via</h4><p>Cloud <strong>console</strong>, <strong>gcloud CLI</strong>, or the <strong>Compute Engine API</strong>.</p></div>
+  <div class="card"><span class="n">2</span><h4>OS options</h4><p>Google-provided <strong>Linux/Windows Server</strong>, customized images, or <strong>your own</strong>.</p></div>
+  <div class="card"><span class="n">3</span><h4>Cloud Marketplace</h4><p>Pre-built Google/third-party solutions; <strong>cost estimates shown before launch</strong>.</p></div>
+</div>
+
+<h2>Pricing: the decision that matters</h2>
+<p>Billing is <strong>per-second with a one-minute minimum</strong>. Then there are three discount paths:</p>
+
+<table style="width:100%; border-collapse:collapse; font-family:-apple-system,sans-serif; font-size:0.9rem;">
+  <thead>
+    <tr>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Option</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Savings</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Best for</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Trade-off</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);"><strong>Sustained-use</strong></td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Automatic</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">VMs running &gt;25% of a month</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">None — it just happens</td>
+    </tr>
+    <tr>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);"><strong>Committed-use</strong></td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Up to <strong>57%</strong></td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Stable, predictable load</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Commit 1 or 3 years</td>
+    </tr>
+    <tr>
+      <td style="padding:0.5rem;"><strong>Spot VMs</strong></td>
+      <td style="padding:0.5rem;">Up to <strong>90%</strong></td>
+      <td style="padding:0.5rem;">Interruptible batch jobs</td>
+      <td style="padding:0.5rem;">Can be terminated anytime</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note key">
+  <strong>Spot VMs, precisely</strong>
+  Up to <strong>90% off</strong>, <strong>no maximum runtime</strong> (unlike the old <em>Preemptible</em> model), but
+  Google can <strong>reclaim them anytime</strong>. Only use them for work that can <strong>stop and restart</strong>
+  without losing progress.
+</div>
+
+<h2>Storage &amp; machine types</h2>
+<p>
+  High throughput between compute and persistent disks is the <strong>default, free</strong>. And with
+  <strong>custom machine types</strong> you pick exactly the vCPUs and memory you need — pay for what you use.
+</p>
+
+<div class="quiz" data-quiz='[
+  {"q":"Compute Engine is Google Clouds offering of which model?","a":["The IaaS model","The PaaS model","The SaaS model","The serverless one"],"correct":0},
+  {"q":"Compute Engine bills VMs how?","a":["Per second, min a minute","Per hour, min a day","Per month flat fee","Per request made"],"correct":0},
+  {"q":"Which discount needs a 1 or 3 year commitment?","a":["The committed-use one","The sustained-use one","The Spot VM pricing","The marketplace fee"],"correct":0},
+  {"q":"Spot VMs can save up to how much?","a":["About ninety percent","About ten percent","About fifty percent","About five percent"],"correct":0},
+  {"q":"Whats the main trade-off of a Spot VM?","a":["Can be terminated anytime","Costs more than normal","Has a fixed runtime","Needs a yearly commit"],"correct":0},
+  {"q":"Custom machine types let you choose what?","a":["vCPUs and memory","The billing currency","The data center city","The OS vendor only"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Compute Engine &amp; pricing:
+  <a href="https://cloud.google.com/compute/docs">cloud.google.com/compute/docs</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "which pricing fits my lab experiments?",
+  "what counts as a machine family?" — good to settle before you spin up VMs.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0013-virtual-private-cloud-networking.html">← Lesson 13: VPC networking</a>
+  <a href="./0015-scaling-virtual-machines.html">Lesson 15: Scaling VMs →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

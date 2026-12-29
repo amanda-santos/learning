@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 6 · Open source ecosystems</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Introducing Google Cloud · Lesson 6</p>
+<h1>Open source ecosystems</h1>
+<p>
+  Your goal for this lesson: explain <strong>how Google Cloud answers the vendor lock-in fear</strong> —
+  through open source and interoperability — and name the examples. Exam questions here are usually
+  "which Google approach avoids lock-in?" style.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  Lock-in is a real architecture risk you'll weigh when choosing a cloud. Knowing where the portable
+  escape hatches are (containers, open standards) is a senior-level instinct worth building early.
+</div>
+
+<h2>The fear: vendor lock-in</h2>
+<p>
+  Some organizations hesitate to move to the cloud because they worry they'll be
+  <strong>locked into one vendor</strong>. Google's stance: if it ever stops being the best provider for
+  you, you should be able to <strong>run your applications elsewhere</strong>.
+</p>
+
+<h2>The strategy: open source</h2>
+<p>
+  Google publishes <strong>key technology under open source licenses</strong>, building ecosystems that
+  give customers <strong>options other than Google</strong>. The flagship example is
+  <strong>TensorFlow</strong> — an open source machine-learning library created inside Google that now
+  anchors a large ecosystem.
+</p>
+
+<h2>Interoperability across the stack</h2>
+<div class="cards">
+  <div class="card"><span class="n">1</span><h4>Kubernetes &amp; GKE</h4>
+    <p>Let you <strong>mix and match microservices</strong> across <strong>different clouds</strong>, not just Google.</p></div>
+  <div class="card"><span class="n">2</span><h4>Google Cloud Observability</h4>
+    <p>Lets you <strong>monitor workloads across multiple cloud providers</strong>.</p></div>
+</div>
+
+<div class="note future">
+  <strong>The through-line</strong>
+  Open source (TensorFlow) + portable runtime (Kubernetes/GKE) + cross-cloud monitoring (Observability)
+  all point the same way: keep the customer's exit door open, so they stay by choice, not by force.
+</div>
+
+<div class="quiz" data-quiz='[
+  {"q":"What fear does this lesson address about the cloud?","a":["The vendor lock-in","The slow network","The high latency","The weak security"],"correct":0},
+  {"q":"Which open source library is Googles flagship example?","a":["The TensorFlow lib","The Kubernetes tool","The Observability app","The Spanner engine"],"correct":0},
+  {"q":"Kubernetes and GKE let you run microservices across what?","a":["Different cloud providers","Only Google regions","A single big server","One fixed data center"],"correct":0},
+  {"q":"What lets you monitor workloads across multiple clouds?","a":["Cloud Observability here","The Google login page","The secure boot stack","The Google Front End"],"correct":0},
+  {"q":"How does open source help with lock-in worries?","a":["It gives other options","It lowers all prices","It speeds the network","It encrypts at rest"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Open source / multicloud with Kubernetes:
+  <a href="https://cloud.google.com/learn/what-is-kubernetes">cloud.google.com/learn/what-is-kubernetes</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "how do containers actually make an app
+  portable?", "what is GKE vs Kubernetes?" — we'll work through it.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0005-security.html">← Lesson 5: Security</a>
+  <a href="./0007-pricing-and-billing.html">Lesson 7: Pricing and billing →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

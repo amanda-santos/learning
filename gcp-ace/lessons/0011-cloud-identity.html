@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 11 · Cloud Identity</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Resources and Access in the Cloud · Lesson 4</p>
+<h1>Cloud Identity</h1>
+<p>
+  Your goal for this lesson: explain <strong>why Gmail + Google Groups doesn't scale</strong> for a real
+  organization, and what <strong>Cloud Identity</strong> adds — central management from the Google Admin
+  Console, tied to your existing directory.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  The "someone left the company — kill their access now" problem is pure ops. Cloud Identity is the
+  answer, and knowing it signals you think about access at an organizational level, not just per-user.
+</div>
+
+<h2>The fragile starting point</h2>
+<p>
+  New customers often sign in with a personal <strong>Gmail account</strong> and collaborate via
+  <strong>Google Groups</strong>. It's easy — but those identities aren't <strong>centrally managed</strong>.
+</p>
+
+<div class="note key">
+  <strong>The failure case to remember</strong>
+  When someone <strong>leaves the organization</strong>, there's <strong>no easy way to immediately revoke</strong>
+  their access to the team's cloud resources. That's the gap Cloud Identity closes.
+</div>
+
+<h2>What Cloud Identity adds</h2>
+<div class="cards">
+  <div class="card"><span class="n">1</span><h4>Central management</h4>
+    <p>Define policies and manage users/groups from the <strong>Google Admin Console</strong>.</p></div>
+  <div class="card"><span class="n">2</span><h4>Reuse your directory</h4>
+    <p>Log in with the <strong>same usernames/passwords</strong> from existing <strong>Active Directory</strong> or <strong>LDAP</strong>.</p></div>
+  <div class="card"><span class="n">3</span><h4>Clean offboarding</h4>
+    <p>When someone leaves, <strong>disable the account</strong> and <strong>remove them from groups</strong> in one place.</p></div>
+</div>
+
+<h2>Editions</h2>
+<p>
+  <strong>Free</strong> edition for core identity management; <strong>premium</strong> edition adds
+  <strong>mobile device management</strong>. Already a <strong>Google Workspace</strong> customer? You already
+  have this in the Admin Console.
+</p>
+
+<div class="quiz" data-quiz='[
+  {"q":"What problem does the Gmail-plus-Groups approach have?","a":["No central management","Too much automation","No internet access","Excessive logging only"],"correct":0},
+  {"q":"Cloud Identity manages users and groups from which console?","a":["The Google Admin","The APIs Explorer","The Cloud Shell","The mobile app"],"correct":0},
+  {"q":"Cloud Identity can reuse logins from which systems?","a":["Active Directory, LDAP","Only Gmail accounts","Only service keys","Only billing IDs"],"correct":0},
+  {"q":"What does the premium edition add over free?","a":["Mobile device mgmt","Free cloud credits","Extra VPC networks","Faster networking"],"correct":0},
+  {"q":"Why is central identity useful when someone leaves?","a":["Revoke access at once","Give them a bonus","Keep their old data","Speed up their VM"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Cloud Identity overview:
+  <a href="https://cloud.google.com/identity/docs/overview">cloud.google.com/identity/docs/overview</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "how is Cloud Identity different from IAM?",
+  "what's the link between Cloud Identity and the org node?" — both are great exam-prep threads.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0010-service-accounts.html">← Lesson 10: Service accounts</a>
+  <a href="./0012-interacting-with-google-cloud.html">Lesson 12: Interacting with Google Cloud →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

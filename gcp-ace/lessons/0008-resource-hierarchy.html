@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 8 · Google Cloud resource hierarchy</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Resources and Access in the Cloud · Lesson 1</p>
+<h1>Google Cloud resource hierarchy</h1>
+<p>
+  Your goal for this lesson: draw the <strong>four-level hierarchy</strong> from memory and explain
+  <strong>how policies flow down it</strong>. This is the backbone of everything in IAM — nearly every
+  access question on the ACE exam starts from "at which level does this policy sit?".
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  Coming from frontend, "who can touch what" was often someone else's job. Owning infra means owning
+  access. This hierarchy is the map you'll use to grant the least privilege that still works.
+</div>
+
+<h2>The four levels</h2>
+<figure>
+  <img src="../assets/images/rh-four-levels.png"
+       alt="Four levels: resources, projects, folders, organization node" />
+  <figcaption>Bottom to top: <strong>Resources → Projects → Folders → Organization node</strong>.</figcaption>
+</figure>
+
+<div class="cards">
+  <div class="card"><span class="n">1</span><h4>Resources</h4>
+    <p>VMs, Cloud Storage buckets, BigQuery tables — <strong>anything</strong> in Google Cloud.</p></div>
+  <div class="card"><span class="n">2</span><h4>Projects</h4>
+    <p>Resources are organized into projects.</p></div>
+  <div class="card"><span class="n">3</span><h4>Folders</h4>
+    <p>Projects grouped into folders (and subfolders).</p></div>
+  <div class="card"><span class="n">4</span><h4>Organization node</h4>
+    <p>The top; contains <strong>all</strong> folders, projects, and resources.</p></div>
+</div>
+
+<h2>Why it matters: policies inherit downward</h2>
+<figure>
+  <img src="../assets/images/rh-add-policy.png"
+       alt="Policies added at folder and project levels" />
+  <figcaption>Policies attach at the org node, folder, project — and sometimes individual resource.</figcaption>
+</figure>
+
+<div class="note key">
+  <strong>The one rule that drives exam questions</strong>
+  Policies are <strong>inherited downward</strong>. A policy on a folder applies to every project inside it.
+  So the <em>level</em> you attach a policy to decides how far it reaches.
+</div>
+
+<h2>Projects, up close</h2>
+<p>
+  Projects are the basis for using Google Cloud services — enabling APIs, billing, collaborators, and
+  other Google services. Four facts:
+</p>
+<figure>
+  <img src="../assets/images/rh-project-facts.png"
+       alt="Four facts: separate entities; each resource in one project; different owners/users; billed separately" />
+  <figcaption>Each resource belongs to <strong>exactly one</strong> project; projects are billed and managed separately.</figcaption>
+</figure>
+
+<h3>ID vs name vs number (exam favourite)</h3>
+<figure>
+  <img src="../assets/images/rh-project-id-name-number.png"
+       alt="Project ID globally unique and immutable; name chosen by you and mutable; number Google-assigned and immutable" />
+  <figcaption>Two are immutable (ID, number); only the <strong>name</strong> is mutable.</figcaption>
+</figure>
+
+<div class="note future">
+  <strong>Memory hook</strong>
+  <strong>ID</strong> = you pick it once, then it's frozen (immutable, globally unique).
+  <strong>Name</strong> = the friendly label you can rename anytime (mutable).
+  <strong>Number</strong> = Google's internal tag (immutable). Only the <em>name</em> changes.
+</div>
+
+<h3>Resource Manager</h3>
+<figure>
+  <img src="../assets/images/rh-resource-manager.png"
+       alt="Resource Manager: list, create, update, delete, recover projects; RPC and REST API" />
+  <figcaption>An API to list, create, update, delete, and even <strong>recover deleted</strong> projects (RPC + REST).</figcaption>
+</figure>
+
+<h2>Folders: group and delegate</h2>
+<figure>
+  <img src="../assets/images/rh-folders-departments.png"
+       alt="Folders per department: Legal, Finance, HR" />
+  <figcaption>Group projects per department; teams get delegated admin rights.</figcaption>
+</figure>
+<div class="note tip">
+  <strong>Inheritance beats duplication</strong>
+  Two projects, same team? Put the policy on a <strong>shared folder</strong> once. Copying it onto both
+  projects is tedious and error-prone — and doubles the work on every future change.
+</div>
+
+<h2>Organization node: the root</h2>
+<p>You need an org node to use folders. Everything lives under it; folders and projects are its children.</p>
+<figure>
+  <img src="../assets/images/rh-org-node-roles.png"
+       alt="Org node roles: Organization policy administrator and Project creator" />
+  <figcaption>Two special roles: <strong>Org policy administrator</strong> (who changes policies) and <strong>Project creator</strong> (who can spend money).</figcaption>
+</figure>
+<figure>
+  <img src="../assets/images/rh-create-org-node.png"
+       alt="Workspace customers get an org node automatically; others use Cloud Identity" />
+  <figcaption><strong>Google Workspace</strong> customers get an org node automatically; others create one with <strong>Cloud Identity</strong>.</figcaption>
+</figure>
+
+<div class="quiz" data-quiz='[
+  {"q":"List the four hierarchy levels from the bottom up.","a":["Resource, project, folder, org","Project, resource, org, folder","Org, folder, project, resource","Folder, org, resource, project"],"correct":0},
+  {"q":"If you apply a policy to a folder, where else does it apply?","a":["Only that folder","Projects inside it","The whole internet","Nowhere by default"],"correct":1},
+  {"q":"Each Google Cloud resource belongs to how many projects?","a":["Exactly one project","Up to two projects","Any number of them","Zero or one only"],"correct":0},
+  {"q":"Which project attribute can you change at any time?","a":["The project ID","The project name","The project number","The project owner"],"correct":1},
+  {"q":"Which role controls who can create projects and spend money?","a":["The project creator","The policy admin","The folder owner","The billing viewer"],"correct":0},
+  {"q":"A non-Workspace customer creates an org node using what?","a":["The Cloud Identity","The Resource Manager","The Google Front End","The project number"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Resource hierarchy:
+  <a href="https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "do my lab projects have an org node?",
+  "where should I attach a policy if I want it everywhere?" — great questions to try in the console.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0007-pricing-and-billing.html">← Lesson 7: Pricing and billing</a>
+  <a href="./0009-identity-and-access-management.html">Lesson 9: IAM →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

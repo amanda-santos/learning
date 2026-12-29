@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GCP ACE · Glossary</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+<style>
+  dl.glossary { margin: 1.5rem 0; }
+  dl.glossary dt {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 700; margin-top: 1.1rem;
+  }
+  dl.glossary dd { margin: 0.2rem 0 0; color: #333; }
+  .tag { font-size: 0.72rem; color: var(--muted); font-family: -apple-system, sans-serif; }
+</style>
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+<p class="kicker">GCP Associate Cloud Engineer · Reference</p>
+<h1>Glossary</h1>
+<p>The shared vocabulary for this course. Every lesson uses these terms exactly as defined here. Updated as new lessons introduce terms.</p>
+
+<dl class="glossary">
+  <dt>Cloud computing</dt>
+  <dd>A way of using IT with five traits: on-demand self-service, broad internet access, resource pooling, elasticity, and pay-as-you-go. Term coined by NIST. <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>NIST</dt>
+  <dd>US National Institute of Standards and Technology — created the term "cloud computing". <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>On-demand self-service</dt>
+  <dd>Getting compute, storage, and network through a web interface without human intervention. <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>Resource pooling</dt>
+  <dd>The provider holds a large shared pool of resources and allocates them to many customers, buying in bulk and passing on savings. Physical location is abstracted away. <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>Elasticity</dt>
+  <dd>Resources flex up or down quickly to match demand. <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>Pay-as-you-go</dt>
+  <dd>You pay only for what you use or reserve; stop using, stop paying. <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>Colocation (1st wave)</dt>
+  <dd>Renting physical space in a data center instead of owning the real estate. <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>Virtualized data center (2nd wave)</dt>
+  <dd>Physical building blocks (servers, CPUs, disks, load balancers) replaced by virtual devices. The enterprise still maintains and configures the infrastructure. <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>Container-based architecture (3rd wave)</dt>
+  <dd>A fully automated, elastic cloud of automated services and scalable data. Services provision and configure the infrastructure automatically. This is what Google Cloud offers. <span class="tag">Cloud Computing Overview</span></dd>
+
+  <dt>IaaS — Infrastructure as a Service</dt>
+  <dd>Raw compute, storage, and network organized as virtual resources. You manage the stack on top. Pay for resources allocated ahead of time. Google example: Compute Engine. <span class="tag">IaaS and PaaS</span></dd>
+
+  <dt>PaaS — Platform as a Service</dt>
+  <dd>Binds your code to libraries that reach the infrastructure, so you focus on application logic. Pay for resources actually used. Google example: App Engine. <span class="tag">IaaS and PaaS</span></dd>
+
+  <dt>Managed services</dt>
+  <dd>Infrastructure and services run by the provider, letting companies focus on business goals and ship faster. <span class="tag">IaaS and PaaS</span></dd>
+
+  <dt>Serverless</dt>
+  <dd>No infrastructure management at all; developers focus purely on code. Google examples: Cloud Run (containerized apps) and Cloud Run functions (event-driven, pay-as-you-go). <span class="tag">IaaS and PaaS</span></dd>
+
+  <dt>SaaS — Software as a Service</dt>
+  <dd>The entire application delivered over the internet; nothing installed locally. Google examples: Gmail, Docs, Drive (Google Workspace). Outside this course's scope. <span class="tag">IaaS and PaaS</span></dd>
+
+  <dt>Region</dt>
+  <dd>An independent geographic area, composed of zones. Example: London = europe-west2. <span class="tag">The Google Cloud network</span></dd>
+
+  <dt>Zone</dt>
+  <dd>The area within a region where Google Cloud resources are actually deployed. A Compute Engine VM runs in the zone you specify. Example: europe-west2-a. <span class="tag">The Google Cloud network</span></dd>
+
+  <dt>Multi-region</dt>
+  <dd>A service configuration that replicates data across zones and across multiple regions. Example: Spanner eur3 (Europe), replicating across The Netherlands and Belgium for low-latency reads. <span class="tag">The Google Cloud network</span></dd>
+
+  <dt>Latency</dt>
+  <dd>The time a packet of information takes to travel from its source to its destination. Lower is better; placing resources near users reduces it. <span class="tag">The Google Cloud network</span></dd>
+
+  <dt>Content caching node</dt>
+  <dd>One of 100+ worldwide locations where high-demand content is cached, so applications respond from the location with the quickest response time. <span class="tag">The Google Cloud network</span></dd>
+
+  <dt>ISO 14001</dt>
+  <dd>Environmental management standard; a framework to improve environmental performance via resource efficiency and waste reduction. Google data centers were first to achieve it. <span class="tag">Environmental impact</span></dd>
+
+  <dt>Carbon neutral / 100% renewable / carbon-free</dt>
+  <dd>Google's three milestones: carbon neutral (founding decade), 100% renewable energy (second decade), carbon-free energy 24/7/365 (goal by 2030). <span class="tag">Environmental impact</span></dd>
+
+  <dt>RPC (remote procedure call)</dt>
+  <dd>How Google services communicate. Infrastructure automatically encrypts all RPC traffic between data centers (encryption in transit). <span class="tag">Security</span></dd>
+
+  <dt>Encryption at rest</dt>
+  <dd>Encryption of stored data, applied at the storage-services layer using centrally managed keys; plus hardware encryption in drives/SSDs. <span class="tag">Security</span></dd>
+
+  <dt>Google Front End (GFE)</dt>
+  <dd>Infrastructure service that internet-facing services register with; terminates TLS with an X.509 cert from a CA and perfect forward secrecy, and applies DoS protection. <span class="tag">Security</span></dd>
+
+  <dt>U2F (Universal 2nd Factor)</dt>
+  <dd>Open standard for security keys. Used as a secondary factor by end users (identity layer) and required for Google employees (operational security). <span class="tag">Security</span></dd>
+
+  <dt>Vendor lock-in</dt>
+  <dd>The risk of being unable to leave a provider. Google counters it with open source and interoperability so customers can run apps elsewhere. <span class="tag">Open source ecosystems</span></dd>
+
+  <dt>TensorFlow</dt>
+  <dd>Open source machine-learning library developed inside Google; anchors a large open source ecosystem. <span class="tag">Open source ecosystems</span></dd>
+
+  <dt>Kubernetes / GKE</dt>
+  <dd>Open source container orchestration (Kubernetes) and its Google-managed service (Google Kubernetes Engine); let you mix and match microservices across different clouds. <span class="tag">Open source ecosystems</span></dd>
+
+  <dt>Google Cloud Observability</dt>
+  <dd>Lets customers monitor workloads across multiple cloud providers. <span class="tag">Open source ecosystems</span></dd>
+
+  <dt>Per-second billing</dt>
+  <dd>Billing granularity Google pioneered for Compute Engine; also on GKE, Managed Service for Apache Spark, and App Engine flexible environment VMs. <span class="tag">Pricing and billing</span></dd>
+
+  <dt>Sustained-use discount</dt>
+  <dd>Automatic Compute Engine discount once an instance runs more than 25% of a billing month; every incremental minute after that is discounted. <span class="tag">Pricing and billing</span></dd>
+
+  <dt>Custom machine type</dt>
+  <dd>A Compute Engine VM fine-tuned with optimal vCPU and memory for its workload, to tailor pricing. <span class="tag">Pricing and billing</span></dd>
+
+  <dt>Budget</dt>
+  <dd>A spend target set at the billing-account or project level; a fixed limit or tied to a metric (e.g. % of last month's spend). Tracks, does not cap. <span class="tag">Pricing and billing</span></dd>
+
+  <dt>Billing alert</dt>
+  <dd>Notification sent as cost approaches a budget. Default thresholds 50% / 90% / 100%, customizable. <span class="tag">Pricing and billing</span></dd>
+
+  <dt>Reports (billing)</dt>
+  <dd>Visual console tool to monitor expenditure by project or service. <span class="tag">Pricing and billing</span></dd>
+
+  <dt>Quota (rate vs allocation)</dt>
+  <dd>Project-level limits preventing over-consumption. Rate quotas limit API calls and reset after a time window (e.g. GKE 3,000 calls/100s); allocation quotas cap resource counts (e.g. 15 VPC networks/project). <span class="tag">Pricing and billing</span></dd>
+
+  <dt>Resource hierarchy</dt>
+  <dd>Four levels, bottom up: resources → projects → folders → organization node. Policies attach at project/folder/org levels (and some resources) and inherit downward. <span class="tag">Resource hierarchy</span></dd>
+
+  <dt>Resource (GCP)</dt>
+  <dd>Level 1: any Google Cloud entity — a VM, a Cloud Storage bucket, a BigQuery table. Belongs to exactly one project. <span class="tag">Resource hierarchy</span></dd>
+
+  <dt>Project</dt>
+  <dd>Level 2: the basis for enabling and using services (APIs, billing, collaborators). Billed and managed separately; has a Project ID (immutable, globally unique), name (mutable), and number (immutable). <span class="tag">Resource hierarchy</span></dd>
+
+  <dt>Folder</dt>
+  <dd>Level 3: groups projects (and subfolders); resources inherit the folder's policies. Used to group by department and delegate admin. <span class="tag">Resource hierarchy</span></dd>
+
+  <dt>Organization node</dt>
+  <dd>Level 4: the topmost resource; parent of all folders and projects. Required to use folders. Special roles: Organization policy administrator, Project creator. <span class="tag">Resource hierarchy</span></dd>
+
+  <dt>Policy inheritance</dt>
+  <dd>Policies applied at a higher level flow down to everything beneath. A folder policy applies to all projects within it. <span class="tag">Resource hierarchy</span></dd>
+
+  <dt>Resource Manager</dt>
+  <dd>An API to programmatically list, create, update, delete, and recover projects. Accessed via RPC API and REST API. <span class="tag">Resource hierarchy</span></dd>
+
+  <dt>Cloud Identity</dt>
+  <dd>Google's identity, access, application, and endpoint management platform. Non-Workspace customers use it to create an organization node. <span class="tag">Resource hierarchy</span></dd>
+
+  <dt>IAM (Identity and Access Management)</dt>
+  <dd>Lets admins apply policies defining who can do what, on which resources. A policy = a principal + a role. <span class="tag">IAM</span></dd>
+
+  <dt>Principal</dt>
+  <dd>The "who" in an IAM policy: a Google account, Google group, service account, or Cloud Identity domain. Identified usually by an email address. <span class="tag">IAM</span></dd>
+
+  <dt>Role (IAM)</dt>
+  <dd>The "can do what": a collection of permissions. Granting a role grants all its permissions. Three kinds: basic, predefined, custom. <span class="tag">IAM</span></dd>
+
+  <dt>Basic roles</dt>
+  <dd>Broad roles affecting all resources in a project: owner, editor, viewer, billing administrator. Too broad for sensitive, multi-person projects. <span class="tag">IAM</span></dd>
+
+  <dt>Predefined roles</dt>
+  <dd>Service-specific role sets maintained by Google (e.g. Compute Engine instanceAdmin), applicable at project, folder, or organization. <span class="tag">IAM</span></dd>
+
+  <dt>Custom roles</dt>
+  <dd>Roles with exactly the permissions you choose (for least privilege). You maintain them; applicable only at project or organization level, not folder. <span class="tag">IAM</span></dd>
+
+  <dt>Deny rule / deny policy</dt>
+  <dd>Blocks specific permissions for specific principals regardless of granted roles. IAM checks deny before allow; deny policies inherit down the hierarchy. <span class="tag">IAM</span></dd>
+
+  <dt>Least privilege</dt>
+  <dd>Granting each person the minimal privilege needed to do their job. Often implemented with custom roles. <span class="tag">IAM</span></dd>
+
+  <dt>Service account</dt>
+  <dd>An identity for a program (e.g. an app on a VM) to access cloud services without human intervention. Named with an email, authenticates with cryptographic keys. Also a resource, so it can have its own IAM policies. <span class="tag">Service accounts</span></dd>
+
+  <dt>Cloud Identity (central management)</dt>
+  <dd>Lets organizations define policies and manage users/groups from the Google Admin Console, reusing Active Directory/LDAP logins and enabling instant offboarding. Free and premium (mobile device management) editions. <span class="tag">Cloud Identity</span></dd>
+
+  <dt>Google Cloud console</dt>
+  <dd>The web-based GUI to deploy, scale, diagnose, manage resources, set budgets, search, and SSH in the browser. <span class="tag">Interacting with Google Cloud</span></dd>
+
+  <dt>Google Cloud SDK / gcloud CLI</dt>
+  <dd>A set of tools to manage Google Cloud resources, including the gcloud CLI and dedicated tools like bq (BigQuery). Installed under the bin directory. <span class="tag">Interacting with Google Cloud</span></dd>
+
+  <dt>Cloud Shell</dt>
+  <dd>Browser-based command line: Debian-based, persistent 5-GB home directory, pre-authenticated and pre-loaded with the SDK. <span class="tag">Interacting with Google Cloud</span></dd>
+
+  <dt>APIs Explorer / client libraries</dt>
+  <dd>The console's APIs Explorer lists and lets you try APIs interactively. Cloud Client Libraries and Google API Client Libraries exist for Java, Python, PHP, C#, Go, Node.js, Ruby, C++. <span class="tag">Interacting with Google Cloud</span></dd>
+
+  <dt>Google Cloud app</dt>
+  <dd>Mobile app to manage Compute Engine, Cloud SQL, App Engine, billing, and monitoring (metrics, alerts, incidents). <span class="tag">Interacting with Google Cloud</span></dd>
+
+  <dt>VPC (Virtual Private Cloud)</dt>
+  <dd>A secure, private cloud hosted inside a public cloud. Combines public-cloud scalability with private-cloud data isolation. In Google Cloud, a VPC network is global. <span class="tag">VPC networking</span></dd>
+
+  <dt>VPC network</dt>
+  <dd>Connects resources to each other and the internet; supports segmentation, firewall rules, and static routes. Global in scope. <span class="tag">VPC networking</span></dd>
+
+  <dt>Subnet</dt>
+  <dd>A segmented piece of a VPC network, regional in scope, spanning the zones of its region. Can be grown by expanding its IP range without affecting existing VMs. <span class="tag">VPC networking</span></dd>
+
+  <dt>Firewall rules / static routes</dt>
+  <dd>VPC mechanisms to restrict access to instances (firewall rules) and forward traffic to specific destinations (static routes). <span class="tag">VPC networking</span></dd>
+
+  <dt>Compute Engine</dt>
+  <dd>Google Cloud's IaaS: create and run VMs on Google infrastructure, no upfront cost. Each VM is a full OS, configured like a physical server. <span class="tag">Compute Engine</span></dd>
+
+  <dt>Sustained-use discount</dt>
+  <dd>Automatic Compute Engine discount for VMs running more than 25% of a month (discount on every additional minute). <span class="tag">Compute Engine</span></dd>
+
+  <dt>Committed-use discount</dt>
+  <dd>Up to 57% off for committing to a set amount of vCPUs/memory over 1 or 3 years. Best for stable, predictable workloads. <span class="tag">Compute Engine</span></dd>
+
+  <dt>Spot VMs</dt>
+  <dd>Up to 90% cheaper VMs with no maximum runtime (replaces Preemptible). Google can terminate them when resources are needed elsewhere; use only for interruptible workloads. <span class="tag">Compute Engine</span></dd>
+
+  <dt>Cloud Marketplace</dt>
+  <dd>Pre-built Google and third-party solutions deployable without manual configuration; shows monthly cost estimates before launch. <span class="tag">Compute Engine</span></dd>
+
+  <dt>Autoscaling</dt>
+  <dd>Compute Engine feature that adds/removes VMs based on load metrics (scaling out). Works with load balancing to spread traffic. <span class="tag">Scaling virtual machines</span></dd>
+
+  <dt>Scale out vs scale up</dt>
+  <dd>Scale out = add more VMs (horizontal, the common default); scale up = use larger VMs (vertical, for in-memory DBs and CPU-heavy analytics). Max CPUs per VM depend on machine family and zone-dependent quota. <span class="tag">Scaling virtual machines</span></dd>
+
+  <dt>VPC routing tables</dt>
+  <dd>Built-in VPC routing (no router to manage) forwarding traffic within a network, across subnetworks, or between zones without an external IP. <span class="tag">Important VPC compatibilities</span></dd>
+
+  <dt>Global distributed firewall / network tags</dt>
+  <dd>VPC firewall (no provisioning) controlling ingress and egress; rules target network tags on instances (e.g. allow 80/443 to anything tagged WEB). <span class="tag">Important VPC compatibilities</span></dd>
+
+  <dt>VPC Peering vs Shared VPC</dt>
+  <dd>VPC Peering connects two VPCs to exchange traffic (decentralized control). Shared VPC uses IAM for centralized control of cross-project VPC access. <span class="tag">Important VPC compatibilities</span></dd>
+
+  <dt>Cloud Load Balancing</dt>
+  <dd>Fully distributed, software-defined, managed service that spreads user traffic across instances. No VMs to manage, cross-region automatic failover, no pre-warming needed. <span class="tag">Cloud Load Balancing</span></dd>
+
+  <dt>Application Load Balancer (Layer 7)</dt>
+  <dd>Handles HTTP/HTTPS; a reverse proxy supporting content-based routing and SSL/TLS termination; external or internal. <span class="tag">Cloud Load Balancing</span></dd>
+
+  <dt>Network Load Balancer (Layer 4)</dt>
+  <dd>Handles TCP, UDP, and other IP protocols. Two types: proxy (terminates/re-establishes connections, on-prem & multi-cloud backends) and passthrough (forwards directly, preserves source IP, direct server return). <span class="tag">Cloud Load Balancing</span></dd>
+
+  <dt>Cloud DNS</dt>
+  <dd>Google's managed DNS service (hostname → address) on Google's infrastructure: low latency, high availability, served from redundant locations, programmable via console/CLI/API. (Google also runs public resolver 8.8.8.8.) <span class="tag">Cloud DNS and Cloud CDN</span></dd>
+
+  <dt>Cloud CDN / edge caching</dt>
+  <dd>Uses Google's global edge caches to store content near users: lower latency, reduced origin load, cost savings. Enabled with one checkbox after an Application Load Balancer. <span class="tag">Cloud DNS and Cloud CDN</span></dd>
+
+  <dt>Cloud VPN / Cloud Router</dt>
+  <dd>Cloud VPN creates a tunnel over the internet to connect networks; Cloud Router makes it dynamic by exchanging routes over BGP (new subnets propagate automatically). <span class="tag">Connecting networks to Google VPC</span></dd>
+
+  <dt>Direct / Carrier Peering</dt>
+  <dd>Exchange traffic at a Google point of presence (PoP): Direct = your router in the PoP; Carrier = via a service provider. No SLA. <span class="tag">Connecting networks to Google VPC</span></dd>
+
+  <dt>Dedicated / Partner Interconnect</dt>
+  <dd>Private connections to a Google VPC: Dedicated = direct circuit (PoP footprint); Partner = via a supported provider. SLA up to 99.99% when topologies meet specs. <span class="tag">Connecting networks to Google VPC</span></dd>
+
+  <dt>Cross-Cloud Interconnect</dt>
+  <dd>Dedicated high-bandwidth link peering a Google VPC with another cloud provider's network (10 or 100 Gbps). Supports multicloud; adds reduced complexity, site-to-site transfer, encryption. <span class="tag">Connecting networks to Google VPC</span></dd>
+
+  <dt>Routes / implied firewall rules</dt>
+  <dd>Routes tell instances how to send traffic (default per-subnet routes, plus custom static routes e.g. to a NAT gateway). Every VPC has two implied firewall rules: block all incoming, allow all outgoing. <span class="tag">Lab: VPC networking</span></dd>
+</dl>
+
+<div class="lesson-nav">
+  <a href="../lessons/0001-cloud-computing-overview.html">Lesson 1: Cloud Computing Overview</a>
+  <a href="../lessons/0002-iaas-and-paas.html">Lesson 2: IaaS and PaaS</a>
+  <a href="../lessons/0003-the-google-cloud-network.html">Lesson 3: The Google Cloud network</a>
+  <a href="../lessons/0004-environmental-impact.html">Lesson 4: Environmental impact</a>
+  <a href="../lessons/0005-security.html">Lesson 5: Security</a>
+  <a href="../lessons/0006-open-source-ecosystems.html">Lesson 6: Open source ecosystems</a>
+  <a href="../lessons/0007-pricing-and-billing.html">Lesson 7: Pricing and billing</a>
+  <a href="../lessons/0008-resource-hierarchy.html">Lesson 8: Resource hierarchy</a>
+  <a href="../lessons/0009-identity-and-access-management.html">Lesson 9: IAM</a>
+  <a href="../lessons/0010-service-accounts.html">Lesson 10: Service accounts</a>
+  <a href="../lessons/0011-cloud-identity.html">Lesson 11: Cloud Identity</a>
+  <a href="../lessons/0012-interacting-with-google-cloud.html">Lesson 12: Interacting with Google Cloud</a>
+  <a href="../lessons/0013-virtual-private-cloud-networking.html">Lesson 13: VPC networking</a>
+  <a href="../lessons/0014-compute-engine.html">Lesson 14: Compute Engine</a>
+  <a href="../lessons/0015-scaling-virtual-machines.html">Lesson 15: Scaling VMs</a>
+  <a href="../lessons/0016-important-vpc-compatibilities.html">Lesson 16: Important VPC compatibilities</a>
+  <a href="../lessons/0017-cloud-load-balancing.html">Lesson 17: Cloud Load Balancing</a>
+  <a href="../lessons/0018-cloud-dns-and-cloud-cdn.html">Lesson 18: Cloud DNS and Cloud CDN</a>
+  <a href="../lessons/0019-connecting-networks-to-google-vpc.html">Lesson 19: Connecting networks to Google VPC</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 18 · Cloud DNS and Cloud CDN</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Virtual Machines and Networks · Lesson 6</p>
+<h1>Cloud DNS and Cloud CDN</h1>
+<p>
+  Your goal for this lesson: separate the two jobs — <strong>Cloud DNS</strong> helps users
+  <em>find</em> your app (hostname → address), and <strong>Cloud CDN</strong> helps them
+  <em>reach it fast</em> (cache content near users).
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  As a frontend engineer you already feel CDN benefits every day. Here you see the GCP side: DNS and CDN
+  as managed services you flip on, not infrastructure you babysit.
+</div>
+
+<h2>Cloud DNS — be found</h2>
+<p>
+  Google runs the famous public resolver <code>8.8.8.8</code>. For <em>your</em> Google Cloud apps,
+  <strong>Cloud DNS</strong> is the <strong>managed DNS service</strong> that publishes your hostnames →
+  addresses, served from <strong>redundant locations worldwide</strong> with low latency and high
+  availability. It's <strong>programmable</strong> via console, CLI, or API — millions of zones and records.
+</p>
+
+<h2>Cloud CDN — be fast</h2>
+<p>
+  Google has a global system of <strong>edge caches</strong> that store content close to users.
+  <strong>Cloud CDN</strong> uses them to cut <strong>latency</strong>, reduce <strong>load on your origins</strong>,
+  and <strong>save money</strong>.
+</p>
+<div class="note key">
+  <strong>The detail that gets tested</strong>
+  Cloud CDN turns on with a <strong>single checkbox</strong> once you have an <strong>Application Load
+  Balancer</strong>. Already using another CDN? It's likely in the <strong>CDN Interconnect</strong> partner
+  program, so you can keep it.
+</div>
+
+<div class="quiz" data-quiz='[
+  {"q":"What is the main job of Cloud DNS?","a":["Hostname to address lookup","Caching static content","Balancing web traffic","Encrypting all RPCs"],"correct":0},
+  {"q":"Googles famous public DNS resolver is which address?","a":["The 8.8.8.8 one","The 10.0.0.1 one","The 1.0.0.0 one","The 127.0.0.1 one"],"correct":0},
+  {"q":"What does Cloud CDN use to speed delivery?","a":["Global edge caches","A single big server","Slower cold storage","Manual file copies"],"correct":0},
+  {"q":"Cloud CDN is enabled after setting up what?","a":["An Application LB","A Cloud SQL DB","A service account","A custom VPC route"],"correct":0},
+  {"q":"Which benefit is NOT listed for Cloud CDN?","a":["Stronger encryption keys","Lower network latency","Reduced origin load","Potential cost savings"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Cloud DNS &amp; Cloud CDN:
+  <a href="https://cloud.google.com/dns/docs">cloud.google.com/dns/docs</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "what's a DNS zone vs a record?", "what does the
+  CDN actually cache?" — easy wins before the exam.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0017-cloud-load-balancing.html">← Lesson 17: Cloud Load Balancing</a>
+  <a href="./0019-connecting-networks-to-google-vpc.html">Lesson 19: Connecting networks to Google VPC →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

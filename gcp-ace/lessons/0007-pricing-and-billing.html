@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 7 · Pricing and billing</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Introducing Google Cloud · Lesson 7</p>
+<h1>Pricing and billing</h1>
+<p>
+  Your goal for this lesson: know <strong>how Google Cloud charges</strong> (per-second billing,
+  sustained-use discounts, custom machine types) and <strong>the four tools that stop a runaway bill</strong>
+  (budgets, alerts, reports, quotas). Cost-control questions are common on the ACE exam and matter the
+  moment you run real workloads on those lab credits.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  You have GCP credits with a 2027 deadline. Budgets, alerts, and quotas are exactly what keep an
+  experiment from quietly draining them. This is the most immediately practical lesson so far.
+</div>
+
+<h2>How Google Cloud charges</h2>
+<div class="cards">
+  <div class="card"><span class="n">1</span><h4>Per-second billing</h4>
+    <p>Google was <strong>first</strong> to offer it, for <strong>Compute Engine</strong>. Also on <strong>GKE</strong>, <strong>Managed Service for Apache Spark</strong> (Hadoop-equivalent, as a service), and <strong>App Engine flexible environment VMs</strong>.</p></div>
+  <div class="card"><span class="n">2</span><h4>Sustained-use discounts</h4>
+    <p>Automatic on Compute Engine: run an instance <strong>more than 25% of a month</strong> and every incremental minute after that is discounted.</p></div>
+  <div class="card"><span class="n">3</span><h4>Custom machine types</h4>
+    <p>Fine-tune a VM's <strong>vCPU and memory</strong> to the workload, so you only pay for what the app needs.</p></div>
+</div>
+
+<div class="note key">
+  <strong>The threshold to remember</strong>
+  Sustained-use discounts kick in past <strong>25% of the month</strong>. Below that, no discount; above it,
+  every extra minute is cheaper.
+</div>
+
+<p>
+  Estimate before you spend with the
+  <a href="https://cloud.google.com/products/calculator">pricing calculator</a>.
+</p>
+
+<h2>Four tools to control spend</h2>
+<div class="cards">
+  <div class="card"><span class="n">B</span><h4>Budgets</h4>
+    <p>Set at the <strong>billing account</strong> or <strong>project</strong> level. A <strong>fixed limit</strong> or tied to a metric (e.g. % of last month's spend). <em>A budget alone doesn't cap spending — it's for tracking.</em></p></div>
+  <div class="card"><span class="n">A</span><h4>Alerts</h4>
+    <p>Notify you as costs approach the budget. Default thresholds <strong>50% / 90% / 100%</strong>. e.g. $20,000 budget + 90% alert → ping at $18,000.</p></div>
+  <div class="card"><span class="n">R</span><h4>Reports</h4>
+    <p>A <strong>visual console tool</strong> to monitor spend by <strong>project or service</strong>.</p></div>
+  <div class="card"><span class="n">Q</span><h4>Quotas</h4>
+    <p>Hard limits that prevent over-consumption from <strong>errors or attacks</strong>. Applied at the <strong>project level</strong>.</p></div>
+</div>
+
+<h3>Two kinds of quota</h3>
+<table style="width:100%; border-collapse:collapse; font-family:-apple-system,sans-serif; font-size:0.9rem;">
+  <thead>
+    <tr>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Type</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Governs</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Behavior</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);"><strong>Rate</strong></td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">API request rate</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Resets after a time window</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">GKE: 3,000 API calls / 100s</td>
+    </tr>
+    <tr>
+      <td style="padding:0.5rem;"><strong>Allocation</strong></td>
+      <td style="padding:0.5rem;">Number of resources</td>
+      <td style="padding:0.5rem;">Standing cap on resources</td>
+      <td style="padding:0.5rem;">15 VPC networks per project</td>
+    </tr>
+  </tbody>
+</table>
+<p style="font-size:0.9rem;">
+  All projects start with the same quotas; request increases from <strong>Google Cloud Support</strong>.
+</p>
+
+<div class="note future">
+  <strong>Memory hook: B-A-R-Q</strong>
+  <strong>B</strong>udgets track, <strong>A</strong>lerts notify, <strong>R</strong>eports visualize,
+  <strong>Q</strong>uotas cap. Only quotas actually stop resource use; the rest inform you.
+</div>
+
+<div class="quiz" data-quiz='[
+  {"q":"Google was first to offer per-second billing for which service?","a":["The App Engine","The Compute Engine","The Cloud Spanner","The Cloud Storage"],"correct":1},
+  {"q":"Sustained-use discounts begin after an instance runs past what?","a":["Half of the month","A quarter of month","A full week","A single hour"],"correct":1},
+  {"q":"Which tool actually prevents over-consuming resources?","a":["A spend report","A budget limit","A usage quota","A cost alert"],"correct":2},
+  {"q":"A rate quota is different because after its window it does what?","a":["Resets to zero","Caps resources","Earns a discount","Sends an alert"],"correct":0},
+  {"q":"At what levels can you define a budget?","a":["Account and project","Zone and region","Folder and user","Global and local"],"correct":0}
+]'></div>
+
+<h2 id="section-review">Section review quiz</h2>
+<p>
+  These are the three official end-of-section questions for <strong>Introducing Google Cloud</strong>,
+  kept here as a spaced-review resource. Try them again after a day or two — interleaving old material
+  is how it sticks.
+</p>
+
+<div class="quiz" data-quiz='[
+  {"q":"Which model binds your app code to libraries that access the infrastructure it needs?","a":["Software as a service","Platform as a service","Infrastructure as service","Virtualized data center"],"correct":1},
+  {"q":"Primary benefit of using several zones within one region?","a":["Improved fault tolerance","Discounts on other zones","Much better performance","Reaching new regions"],"correct":0},
+  {"q":"Why run resources in several regions around the world?","a":["Closer to users, fault tolerant","Only to earn discounts","Only to improve security","Only for localized versions"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Pricing calculator and billing budgets/alerts:
+  <a href="https://cloud.google.com/products/calculator">cloud.google.com/products/calculator</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "how do I set a budget alert on my lab
+  project so I don't burn my credits?" — that's a great hands-on next step.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0006-open-source-ecosystems.html">← Lesson 6: Open source ecosystems</a>
+  <a href="./0008-resource-hierarchy.html">Lesson 8: Resource hierarchy →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

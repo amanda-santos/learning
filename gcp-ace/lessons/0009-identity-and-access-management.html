@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 9 · Identity and Access Management (IAM)</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Resources and Access in the Cloud · Lesson 2</p>
+<h1>Identity and Access Management (IAM)</h1>
+<p>
+  Your goal for this lesson: read any IAM grant as <strong>"principal + role, on a resource"</strong>, and
+  pick the right <strong>role type</strong> (basic / predefined / custom) for a scenario. IAM is one of the
+  most heavily tested areas on the ACE exam, and the role-type trade-off is the question it loves most.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  This is the lesson that turns "who can touch what" from a mystery into a decision you make. It builds
+  directly on the hierarchy from the last lesson — grants flow down the same tree.
+</div>
+
+<h2>An IAM policy = who + can-do-what</h2>
+<div class="cards">
+  <div class="card"><span class="n">W</span><h4>Who — the principal</h4>
+    <p>A <strong>Google account</strong>, <strong>Google group</strong>, <strong>service account</strong>, or <strong>Cloud Identity domain</strong>. Each has an identifier, usually an <strong>email address</strong>.</p></div>
+  <div class="card"><span class="n">D</span><h4>Can do what — the role</h4>
+    <p>A <strong>collection of permissions</strong>. Grant the role, grant all its permissions at once (e.g. create/delete/start/stop/change VMs).</p></div>
+</div>
+
+<div class="note key">
+  <strong>The sentence to internalize</strong>
+  "This <strong>principal</strong> has this <strong>role</strong> on this <strong>resource</strong>." Role = a bundle
+  of permissions, not a single permission.
+</div>
+
+<h2>Grants inherit downward</h2>
+<p>
+  Give a principal a role on an element of the hierarchy, and it applies to <strong>that element and
+  everything below it</strong>. Grant at the org node → everywhere. Grant at a project → just that project
+  and its resources.
+</p>
+
+<h2>Deny rules win</h2>
+<div class="note">
+  <strong>Deny is checked first</strong>
+  A <strong>deny rule</strong> blocks specific permissions for specific principals <em>no matter what roles they
+  hold</em>. IAM checks <strong>deny before allow</strong>, and deny policies inherit down the hierarchy just
+  like allow policies.
+</div>
+
+<h2>Three kinds of roles</h2>
+<table style="width:100%; border-collapse:collapse; font-family:-apple-system,sans-serif; font-size:0.9rem;">
+  <thead>
+    <tr>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Type</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Granularity</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Applies at</th>
+      <th style="text-align:left; border-bottom:1px solid var(--rule); padding:0.5rem;">Maintained by</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);"><strong>Basic</strong></td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Broad — all resources in a project</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Project</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Google</td>
+    </tr>
+    <tr>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);"><strong>Predefined</strong></td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Tailored per service</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Project, folder, or org</td>
+      <td style="padding:0.5rem; border-bottom:1px solid var(--rule);">Google</td>
+    </tr>
+    <tr>
+      <td style="padding:0.5rem;"><strong>Custom</strong></td>
+      <td style="padding:0.5rem;">Exactly what you choose</td>
+      <td style="padding:0.5rem;"><strong>Project or org only</strong> (not folder)</td>
+      <td style="padding:0.5rem;"><strong>You</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Basic roles, in detail</h3>
+<div class="cards">
+  <div class="card"><span class="n">V</span><h4>Viewer</h4><p>Access resources, <strong>no changes</strong>.</p></div>
+  <div class="card"><span class="n">E</span><h4>Editor</h4><p>Access <strong>and change</strong> resources.</p></div>
+  <div class="card"><span class="n">O</span><h4>Owner</h4><p>Editor + <strong>manage roles/permissions</strong> and <strong>set up billing</strong>.</p></div>
+  <div class="card"><span class="n">B</span><h4>Billing administrator</h4><p>Controls <strong>billing only</strong>; <strong>can't change resources</strong>.</p></div>
+</div>
+
+<div class="note future">
+  <strong>Choosing a role type (the exam's favourite decision)</strong>
+  Sensitive data or many collaborators → basic is <em>too broad</em>. Reach for <strong>predefined</strong>
+  first (Google maintains them). Only drop to <strong>custom</strong> when you need an exact permission set
+  for least privilege — and remember you then <em>own</em> maintaining it, and it can't sit on a folder.
+</div>
+
+<div class="quiz" data-quiz='[
+  {"q":"In IAM, the who part of a policy is called what?","a":["The principal here","The permission set","The custom role","The deny policy"],"correct":0},
+  {"q":"An IAM role is best described as a what?","a":["Single permission","Group of principals","Collection of permissions","Billing account type"],"correct":2},
+  {"q":"Which is checked first when IAM evaluates access?","a":["The allow policies","The deny policies","The basic roles","The custom roles"],"correct":1},
+  {"q":"Which basic role can set up billing and manage permissions?","a":["The viewer role","The editor role","The owner role","The billing admin"],"correct":2},
+  {"q":"Custom roles can be applied at which levels?","a":["Project or org only","Folder level only","Resource level only","Any level at all"],"correct":0},
+  {"q":"A least-privilege model gives each person what?","a":["All owner rights","Minimal needed privilege","Only billing access","Full folder control"],"correct":1}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — IAM overview and role types:
+  <a href="https://cloud.google.com/iam/docs/overview">cloud.google.com/iam/docs/overview</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "what's a service account vs a user account?",
+  "when is a deny rule actually worth it?" — great things to pin down before the exam.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0008-resource-hierarchy.html">← Lesson 8: Resource hierarchy</a>
+  <a href="./0010-service-accounts.html">Lesson 10: Service accounts →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 13 · Virtual Private Cloud networking</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Virtual Machines and Networks · Lesson 1</p>
+<h1>Virtual Private Cloud networking</h1>
+<p>
+  Your goal for this lesson: explain <strong>what a VPC is</strong> and lock in the fact the exam probes
+  constantly — <strong>Google VPC networks are global, subnets are regional</strong>. Mix those scopes up and
+  a whole class of networking questions goes wrong.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  Networking is where a lot of frontend engineers feel least sure. Start here: the VPC is the private
+  network your resources live on, and getting its scope right is the foundation for firewalls, routes,
+  and everything in this section.
+</div>
+
+<h2>What is a VPC?</h2>
+<p>
+  A <strong>Virtual Private Cloud (VPC)</strong> is a <strong>secure, private cloud</strong> hosted
+  <em>inside</em> a public cloud like Google Cloud. You run code, store data, host sites — all the private-
+  cloud things — but the provider hosts it remotely.
+</p>
+<div class="note key">
+  <strong>The value in one line</strong>
+  VPCs combine the <strong>scalability and convenience of public cloud</strong> with the
+  <strong>data isolation of private cloud</strong>.
+</div>
+
+<h2>What VPC networks do</h2>
+<p>VPC networks connect your resources to each other and to the internet. That means:</p>
+<ul>
+  <li><strong>Segmenting</strong> the network into subnets.</li>
+  <li><strong>Firewall rules</strong> to restrict access to instances.</li>
+  <li><strong>Static routes</strong> to forward traffic to specific destinations.</li>
+</ul>
+
+<h2>The scope rule: global network, regional subnets</h2>
+<div class="note future">
+  <strong>The fact that trips people up</strong>
+  A Google <strong>VPC network is global</strong>. Its <strong>subnets are regional</strong> — one subnet lives in
+  one region but <strong>spans all the zones</strong> in it. So two VMs in different zones can sit on the
+  <em>same</em> subnet.
+</div>
+
+<figure>
+  <img src="../assets/images/vpc-subnets-regions.png"
+       alt="vpc1 with subnet 1 in asia-east1 (10.0.0.0/24) and subnet 2 in us-east1 (10.0.1.0/24), VMs across zones" />
+  <figcaption><code>vpc1</code>: one global network, a subnet per region, VMs spread across zones.</figcaption>
+</figure>
+
+<div class="cards">
+  <div class="card"><span class="n">G</span><h4>VPC network</h4><p><strong>Global.</strong> One network can hold subnets in any region worldwide.</p></div>
+  <div class="card"><span class="n">R</span><h4>Subnet</h4><p><strong>Regional.</strong> Lives in one region, spans its zones. Grow it by expanding its IP range — no impact on existing VMs.</p></div>
+</div>
+
+<div class="note tip">
+  <strong>Why this matters</strong>
+  Because a subnet spans zones, you can build zone-resilient solutions while keeping a simple, flat network
+  layout — resources stay "neighbors" even in different zones.
+</div>
+
+<div class="quiz" data-quiz='[
+  {"q":"A VPC is best described as a what?","a":["Private cloud in public","Public site in private","Local area network card","Billing isolation layer"],"correct":0},
+  {"q":"In Google Cloud, a VPC network has which scope?","a":["Global in scope","Single zone only","Single region only","One project folder"],"correct":0},
+  {"q":"A subnet has which scope?","a":["Regional in scope","Global in scope","Single zone only","Whole organization"],"correct":0},
+  {"q":"Two VMs in different zones can share what?","a":["The same subnet here","The same single zone","One IP address only","One firewall rule id"],"correct":0},
+  {"q":"Expanding a subnets IP range does what to existing VMs?","a":["Leaves them unaffected","Deletes all of them","Moves them regions","Resets their IPs"],"correct":0},
+  {"q":"Which is NOT listed as a VPC network capability?","a":["Encrypting user passwords","Segmenting the network","Firewall rules on access","Static routes for traffic"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — VPC overview:
+  <a href="https://cloud.google.com/vpc/docs/vpc">cloud.google.com/vpc/docs/vpc</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "what's a CIDR range like 10.0.0.0/24?",
+  "how is a global VPC different from AWS VPCs?" — both worth nailing before the exam.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0012-interacting-with-google-cloud.html">← Lesson 12: Interacting with Google Cloud</a>
+  <a href="./0014-compute-engine.html">Lesson 14: Compute Engine →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

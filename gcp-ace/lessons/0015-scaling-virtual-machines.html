@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 15 · Scaling virtual machines</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Virtual Machines and Networks · Lesson 3</p>
+<h1>Scaling virtual machines</h1>
+<p>
+  Your goal for this lesson: tell <strong>scale out from scale up</strong>, and explain the two parts that
+  make scaling out work — <strong>Autoscaling</strong> plus <strong>load balancing</strong>.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  "Add more servers" vs "get a bigger server" is a design choice you'll make constantly. Google's default
+  advice — scale out — is a good instinct to carry into any architecture discussion.
+</div>
+
+<h2>Two ways to scale</h2>
+<div class="cards">
+  <div class="card"><span class="n">↔</span><h4>Scale out (horizontal)</h4>
+    <p>Add or remove VMs. <strong>Autoscaling</strong> does this automatically on <strong>load metrics</strong>. Most customers start here.</p></div>
+  <div class="card"><span class="n">↑</span><h4>Scale up (vertical)</h4>
+    <p>Configure <strong>very large VMs</strong> — good for <strong>in-memory databases</strong> and <strong>CPU-intensive analytics</strong>.</p></div>
+</div>
+
+<div class="note key">
+  <strong>Autoscaling needs a partner</strong>
+  Adding VMs only helps if traffic is spread across them. So Autoscaling pairs with <strong>load
+  balancing</strong> — the VPC supports several kinds (next lessons). Autoscaling + load balancing = elastic
+  capacity.
+</div>
+
+<h2>Limits on scaling up</h2>
+<p>
+  The <strong>max CPUs per VM</strong> depends on the VM's <strong>machine family</strong> and your
+  <strong>quota</strong> — which is <strong>zone-dependent</strong>. So "just make it bigger" has a ceiling that
+  varies by zone.
+</p>
+
+<div class="quiz" data-quiz='[
+  {"q":"Autoscaling adds or removes VMs based on what?","a":["Load metrics measured","Random time slots","Manual approvals only","The billing cycle"],"correct":0},
+  {"q":"What must pair with autoscaling to work well?","a":["Load balancing traffic","A bigger single VM","A yearly commitment","A custom firewall"],"correct":0},
+  {"q":"Most Google Cloud customers start by doing what?","a":["Scaling out wider","Scaling up bigger","Buying commitments","Deleting all VMs"],"correct":0},
+  {"q":"Very large VMs are great for which workload?","a":["In-memory databases","Static web pages","Simple cron jobs","Empty test boxes"],"correct":0},
+  {"q":"The max CPUs per VM depends on the machine family and what?","a":["Zone-dependent quota","The project name","The billing card","The OS version"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Machine types &amp; autoscaling:
+  <a href="https://cloud.google.com/compute/docs/machine-types">cloud.google.com/compute/docs/machine-types</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "what's a managed instance group?", "how does
+  autoscaling decide when to add a VM?" — natural follow-ups here.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0014-compute-engine.html">← Lesson 14: Compute Engine</a>
+  <a href="./0016-important-vpc-compatibilities.html">Lesson 16: Important VPC compatibilities →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

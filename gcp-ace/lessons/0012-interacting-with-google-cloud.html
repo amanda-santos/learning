@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 12 · Interacting with Google Cloud</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Resources and Access in the Cloud · Lesson 5</p>
+<h1>Interacting with Google Cloud</h1>
+<p>
+  Your goal for this lesson: name the <strong>four ways</strong> to interact with Google Cloud and match a
+  task to the right one. You'll live in the first two (console + Cloud Shell/CLI) for the hands-on labs,
+  so this is both exam material and daily tooling.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  These are the tools you'll actually touch burning through your lab credits. Cloud Shell in particular
+  means you can run <code>gcloud</code> from any browser with zero local setup.
+</div>
+
+<h2>The four ways</h2>
+<div class="cards">
+  <div class="card"><span class="n">1</span><h4>Google Cloud console</h4>
+    <p>The web <strong>GUI</strong>: deploy, scale, diagnose, check health, set budgets, search, and <strong>SSH in the browser</strong>.</p></div>
+  <div class="card"><span class="n">2</span><h4>SDK &amp; Cloud Shell</h4>
+    <p>Command line. The <strong>SDK</strong> includes the <strong>gcloud CLI</strong> and tools like <strong>bq</strong> (BigQuery).</p></div>
+  <div class="card"><span class="n">3</span><h4>APIs</h4>
+    <p>Control services from <strong>your own code</strong>; explore them in the <strong>APIs Explorer</strong>.</p></div>
+  <div class="card"><span class="n">4</span><h4>Google Cloud app</h4>
+    <p>Manage from <strong>mobile</strong>: Compute Engine, Cloud SQL, App Engine, billing, monitoring.</p></div>
+</div>
+
+<h3>Cloud Shell — the facts that get tested</h3>
+<div class="note key">
+  <strong>Remember these specifics</strong>
+  Cloud Shell is <strong>Debian-based</strong>, has a <strong>persistent 5-GB home directory</strong>, and comes
+  <strong>pre-authenticated</strong> and <strong>pre-loaded</strong> with the SDK. SDK tools install under the
+  <strong>bin</strong> directory.
+</div>
+
+<h3>APIs & client libraries</h3>
+<p>
+  Don't hand-roll HTTP calls: Google ships <strong>Cloud Client Libraries</strong> and
+  <strong>Google API Client Libraries</strong> in <strong>Java, Python, PHP, C#, Go, Node.js, Ruby, and C++</strong>.
+</p>
+
+<div class="quiz" data-quiz='[
+  {"q":"Which option is Google Clouds web-based GUI?","a":["The Cloud console","The Cloud Shell","The APIs Explorer","The mobile app"],"correct":0},
+  {"q":"Cloud Shell gives you a persistent home directory of what size?","a":["One GB total","Five GB total","Ten GB total","Fifty GB total"],"correct":1},
+  {"q":"Which command-line tool is used for BigQuery?","a":["The bq tool","The gsutil tool","The kubectl tool","The curl tool"],"correct":0},
+  {"q":"What does Cloud Shell come ready with out of the box?","a":["Pre-loaded SDK tools","An empty Ubuntu box","A paid license key","A local IDE setup"],"correct":0},
+  {"q":"The APIs Explorer in the console lets you do what?","a":["Try APIs interactively","Bill your account","Create org nodes","Cool the data center"],"correct":0},
+  {"q":"Which is NOT one of the four ways to interact with Google Cloud?","a":["The desktop widget","The Cloud console","The SDK and Shell","The mobile app"],"correct":0}
+]'></div>
+
+<h2 id="section-review">Section review quiz</h2>
+<p>
+  The three official end-of-section questions for <strong>Resources and Access in the Cloud</strong>, kept
+  here as a spaced-review resource. Revisit them in a day or two.
+</p>
+
+<div class="quiz" data-quiz='[
+  {"q":"IAM role types ordered broadest to finest-grained?","a":["Basic, predefined, custom","Predefined, custom, basic","Custom, predefined, basic","Basic, custom, predefined"],"correct":0},
+  {"q":"Which value is globally unique, permanent, but set at creation?","a":["The project ID here","The project number","The project name","The billing card"],"correct":0},
+  {"q":"Services and APIs are enabled on a per-what basis?","a":["Per project basis","Per folder basis","Per org basis","Per billing one"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — gcloud CLI and Cloud Shell:
+  <a href="https://cloud.google.com/sdk/docs">cloud.google.com/sdk/docs</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "give me five gcloud commands to try in Cloud
+  Shell right now" — a perfect way to make this stick with your lab credits.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0011-cloud-identity.html">← Lesson 11: Cloud Identity</a>
+  <a href="./0013-virtual-private-cloud-networking.html">Lesson 13: VPC networking →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

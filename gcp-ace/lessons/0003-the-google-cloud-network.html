@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 3 · The Google Cloud network</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Introducing Google Cloud · Lesson 3</p>
+<h1>The Google Cloud network</h1>
+<p>
+  Your goal for this lesson: <strong>read a Google Cloud location name</strong> like
+  <code>europe-west2-a</code> and know exactly what it means, and <strong>decide whether to place
+  resources in one zone, across regions, or in a multi-region</strong>. Region/zone questions appear
+  all over the ACE exam, usually disguised as availability or latency scenarios.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  Every time you deploy anything on GCP — a VM, a database, a Cloud Run service — you pick a location.
+  Get this model straight now and that choice stops being a guess.
+</div>
+
+<h2>Google's global network</h2>
+<p>
+  Google Cloud runs on <strong>Google's own global network</strong>, the largest of its kind, built
+  over years with billions invested. It aims for the <strong>highest throughput</strong> and
+  <strong>lowest latency</strong>, partly through <strong>100+ content caching nodes</strong> that cache
+  high-demand content close to users. Redundant regions and high-bandwidth subsea cables carry your
+  services to users worldwide.
+</p>
+
+<div class="note key">
+  <strong>Latency, defined</strong>
+  The time a packet of information takes to travel from its <em>source</em> to its <em>destination</em>.
+  Lower is better. Placing resources near users is the main lever you control.
+</div>
+
+<h2>Locations → Regions → Zones</h2>
+<p>
+  Google Cloud infrastructure sits in <strong>seven major geographic locations</strong>: North America,
+  South America, Europe, Africa, the Middle East, Asia, and Australia. Each nests downward.
+</p>
+
+<figure>
+  <img src="../assets/images/location-region-zone.png"
+       alt="A location contains regions; a region contains zones" />
+  <figcaption>The hierarchy: a <strong>location</strong> holds <strong>regions</strong>, and each region holds <strong>zones</strong>.</figcaption>
+</figure>
+
+<div class="cards">
+  <div class="card"><span class="n">R</span><h4>Region</h4>
+    <p>An <strong>independent geographic area</strong>, made of zones. Example: <strong>London = <code>europe-west2</code></strong>, currently three zones.</p></div>
+  <div class="card"><span class="n">Z</span><h4>Zone</h4>
+    <p>Where resources are actually <strong>deployed</strong>. A Compute Engine VM runs in the <strong>zone you pick</strong>.</p></div>
+</div>
+
+<figure>
+  <img src="../assets/images/region-zone-europe-west2.png"
+       alt="Region europe-west2 (London) made of zones europe-west2-a, -b, -c" />
+  <figcaption>Reading a name: <code>europe-west2-a</code> = region <code>europe-west2</code> (London), zone <code>a</code>.</figcaption>
+</figure>
+
+<h2>Placing resources: three levels of protection</h2>
+
+<h3>1. Across zones → resource redundancy</h3>
+<p>Spread a workload across zones in a region. If one zone has an issue, the others keep serving.</p>
+<figure>
+  <img src="../assets/images/zones-resource-redundancy.png"
+       alt="A VM across europe-west2 zones; one zone fails, the others stay healthy" />
+  <figcaption>One zone down, the rest healthy — that's zone-level resource redundancy.</figcaption>
+</figure>
+
+<h3>2. Across regions → survive a whole-region failure</h3>
+<p>Run in multiple regions to get closer to users <em>and</em> survive a region-wide problem (e.g. a natural disaster).</p>
+<figure>
+  <img src="../assets/images/multiple-regions-application.png"
+       alt="An application spanning Region 01, 02, 03; one region has issues, the app stays up" />
+  <figcaption>Multiple regions protect the application if an entire region goes down.</figcaption>
+</figure>
+
+<h3>3. Multi-region → one service, many regions</h3>
+<p>
+  Some services support a <strong>multi-region</strong>: data replicated across zones <em>and</em> regions.
+  <strong>Spanner</strong>'s <code>eur3</code> (Europe) config replicates across <strong>The Netherlands</strong>
+  and <strong>Belgium</strong>, so reads are low-latency from several locations.
+</p>
+<figure>
+  <img src="../assets/images/spanner-multi-region-eur3.png"
+       alt="Spanner eur3 Europe multi-region replicating across The Netherlands and Belgium" />
+  <figcaption>Spanner multi-region <code>eur3</code>: replicas across regions for low-latency reads.</figcaption>
+</figure>
+
+<div class="note tip">
+  <strong>Numbers change — don't memorize them</strong>
+  The count of regions and zones grows constantly. For current figures, check
+  <a href="https://cloud.google.com/about/locations">cloud.google.com/about/locations</a>.
+</div>
+
+<div class="quiz" data-quiz='[
+  {"q":"In the name europe-west2-a, what is europe-west2?","a":["A single zone","A whole region","A multi-region","A caching node"],"correct":1},
+  {"q":"A zone is best described as the place where resources are what?","a":["Billed monthly","Actually deployed","Globally cached","Legally audited"],"correct":1},
+  {"q":"Latency measures the time a packet takes to do what?","a":["Reach its destination","Finish downloading","Clear a firewall","Pass validation"],"correct":0},
+  {"q":"Running across multiple regions mainly protects against what?","a":["A single bad zone","A whole-region failure","A slow local disk","A pricing increase"],"correct":1},
+  {"q":"Spanner multi-region replicates data across zones and across what?","a":["Several accounts","Multiple regions","Many projects","Two providers"],"correct":1},
+  {"q":"Roughly how many content caching nodes does the network use?","a":["About ten only","More than a hundred","Exactly fifty","Just a handful"],"correct":1}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Regions and zones, and the live locations map:
+  <a href="https://cloud.google.com/about/locations">cloud.google.com/about/locations</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "zone vs region for a single VM?",
+  "when is multi-region worth the cost?" — and we'll work it through.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0002-iaas-and-paas.html">← Lesson 2: IaaS and PaaS</a>
+  <a href="./0004-environmental-impact.html">Lesson 4: Environmental impact →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

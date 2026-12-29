@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 17 · Cloud Load Balancing</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">GCP ACE · Virtual Machines and Networks · Lesson 5</p>
+<h1>Cloud Load Balancing</h1>
+<p>
+  Your goal for this lesson: explain <strong>what Cloud Load Balancing does</strong> and pick the right type
+  for a scenario — the big fork is <strong>Application LB (Layer 7, HTTP/HTTPS)</strong> vs
+  <strong>Network LB (Layer 4, TCP/UDP)</strong>, and within Network LB, <strong>proxy vs passthrough</strong>.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  Autoscaling adds VMs; a load balancer is what actually sends users to them. This is the piece that makes
+  "4 VMs now, 40 later" invisible to your customers — core infra you'll reach for constantly.
+</div>
+
+<h2>What it does, and why it's easy</h2>
+<p>
+  A load balancer <strong>spreads user traffic across multiple instances</strong>, cutting the risk of
+  performance problems. Cloud Load Balancing is <strong>fully managed and software-defined</strong> — it
+  doesn't run in VMs you manage, does <strong>cross-region failover</strong> automatically, and needs
+  <strong>no pre-warming</strong> before a traffic spike.
+</p>
+
+<div class="note key">
+  <strong>The first split: which OSI layer?</strong>
+  <strong>Application LB = Layer 7</strong> (HTTP/HTTPS, content-based routing, SSL/TLS termination).
+  <strong>Network LB = Layer 4</strong> (TCP, UDP, other IP protocols). Match the traffic type to the layer.
+</div>
+
+<h2>Application Load Balancer — Layer 7</h2>
+<figure>
+  <img src="../assets/images/lb-application-l7.png"
+       alt="Application Load Balancer (HTTP/HTTPS, L7): External/Internal, each Global, Regional, Cross-region" />
+  <figcaption>L7, HTTP/HTTPS. A <strong>reverse proxy</strong> routing by rules; external or internal.</figcaption>
+</figure>
+<p>
+  Best for web apps needing <strong>content-based routing</strong> and <strong>SSL/TLS termination</strong>.
+  Always a reverse proxy.
+</p>
+
+<h2>Network Load Balancer — Layer 4</h2>
+<p>Handles TCP, UDP, and other IP protocols. Two flavours:</p>
+<div class="cards">
+  <div class="card"><span class="n">P</span><h4>Proxy</h4>
+    <p>A <strong>reverse proxy</strong>: terminates the client connection and opens a new one to the backend. Advanced traffic management; backends on-prem and multi-cloud.</p></div>
+  <div class="card"><span class="n">T</span><h4>Passthrough</h4>
+    <p><strong>Doesn't terminate</strong>: forwards traffic directly and <strong>preserves the source IP</strong>. Good for direct server return and more IP protocols.</p></div>
+</div>
+
+<figure>
+  <img src="../assets/images/lb-network-passthrough-l4.png"
+       alt="Network LB passthrough (L4): External/Internal, Regional" />
+  <figcaption>Passthrough Network LB: forwards directly, source IP preserved.</figcaption>
+</figure>
+<figure>
+  <img src="../assets/images/lb-network-proxy-l4.png"
+       alt="Network LB proxy (L4): External/Internal with Global, Regional, Cross-region" />
+  <figcaption>Proxy Network LB: terminates and re-establishes connections.</figcaption>
+</figure>
+
+<div class="note future">
+  <strong>The one distinction they test</strong>
+  <strong>Proxy terminates</strong> the connection (source IP not preserved); <strong>passthrough forwards</strong>
+  it untouched (<strong>source IP preserved</strong>). If a question stresses "keep the original client IP,"
+  it's passthrough.
+</div>
+
+<div class="quiz" data-quiz='[
+  {"q":"An Application Load Balancer operates at which OSI layer?","a":["Layer 7 app layer","Layer 4 transport","Layer 3 network","Layer 1 physical"],"correct":0},
+  {"q":"Which load balancer handles HTTP and HTTPS traffic?","a":["Application LB type","Passthrough network","Proxy for raw UDP","None of them do"],"correct":0},
+  {"q":"A passthrough Network LB does what to the source IP?","a":["Preserves it intact","Rewrites it always","Deletes it fully","Encrypts it first"],"correct":0},
+  {"q":"A proxy Network LB handles connections how?","a":["Terminates then re-opens","Forwards untouched","Blocks all of them","Ignores the ports"],"correct":0},
+  {"q":"Before a big traffic spike, Cloud Load Balancing needs what?","a":["No pre-warming at all","A support ticket","A manual restart","A bigger single VM"],"correct":0},
+  {"q":"Which feature is specific to Application Load Balancers?","a":["SSL/TLS termination","Preserving source IP","Raw UDP forwarding","Direct server return"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source to read next</strong><br />
+  Google Cloud — Cloud Load Balancing overview:
+  <a href="https://cloud.google.com/load-balancing/docs">cloud.google.com/load-balancing/docs</a>
+  <br /><em>(Confirm this link in your browser — your teacher will verify primary sources with you as the course goes on.)</em>
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "what's a reverse proxy, concretely?", "when
+  would I ever need the source IP preserved?" — both clarify the proxy/passthrough split.
+</div>
+
+<div class="lesson-nav">
+  <a href="./0016-important-vpc-compatibilities.html">← Lesson 16: Important VPC compatibilities</a>
+  <a href="./0018-cloud-dns-and-cloud-cdn.html">Lesson 18: Cloud DNS and Cloud CDN →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

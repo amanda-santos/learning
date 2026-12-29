@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MFE Lesson 2 · Composing &amp; routing</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+<link rel="stylesheet" href="../../assets/diagram.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+
+<p class="kicker">Building Micro-Frontends · Ch. 2 · Lesson 2 of 4</p>
+<h1>Composing &amp; routing micro-frontends</h1>
+<p>
+  Lesson 1 settled the first decision of the framework — <strong>defining</strong> a micro-frontend. This
+  lesson takes the next two: once you have your slices, <strong>where do you glue them into one page</strong>
+  (compose), and <strong>who decides which slice to load</strong> (route)? The key insight: these two
+  decisions are <em>tied together</em> — pick one and you have mostly picked the other.
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  "Where the page gets assembled" is a frontend-architecture decision with real cost and scaling
+  consequences. Knowing the three places — and their trade-offs — is what lets you reason about a
+  micro-frontend system instead of just a component tree.
+</div>
+
+<h2>Composition: three places to assemble the page</h2>
+<p>
+  There are three spots where separate micro-frontends become one view. Think of them as moving the
+  assembly point closer to, or further from, the user.
+</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 660 290" role="img" aria-label="Three composition approaches along the path from origin to user. Client-side: the browser's application shell pulls micro-frontends from the CDN. Edge-side: the CDN assembles the page from the origin. Server-side: the origin server assembles the page, then the CDN caches it.">
+  <!-- lanes: Origin | CDN/Edge | Client -->
+  <text x="95"  y="20" text-anchor="middle" class="d-label-bold">Origin</text>
+  <text x="330" y="20" text-anchor="middle" class="d-label-bold">CDN / Edge</text>
+  <text x="570" y="20" text-anchor="middle" class="d-label-bold">Client (browser)</text>
+  <line x1="190" y1="30" x2="190" y2="278" class="d-line" stroke-dasharray="3 5"/>
+  <line x1="455" y1="30" x2="455" y2="278" class="d-line" stroke-dasharray="3 5"/>
+
+  <!-- CLIENT-SIDE row -->
+  <text x="20" y="52" class="d-label-accent">1 · Client-side</text>
+  <rect x="40" y="60" width="110" height="36" rx="5" class="d-box"/>
+  <text x="95" y="82" text-anchor="middle" class="d-label-sm">MFEs (origin)</text>
+  <rect x="270" y="60" width="110" height="36" rx="5" class="d-box-muted"/>
+  <text x="325" y="82" text-anchor="middle" class="d-label-sm">cached MFEs</text>
+  <rect x="500" y="56" width="140" height="44" rx="6" class="d-box-accent"/>
+  <text x="570" y="74" text-anchor="middle" class="d-label-sm">app shell</text>
+  <text x="570" y="90" text-anchor="middle" class="d-label-sm">assembles here</text>
+  <line x1="150" y1="78" x2="268" y2="78" class="d-line"/>
+  <line x1="380" y1="78" x2="498" y2="78" class="d-line-accent"/>
+
+  <!-- EDGE-SIDE row -->
+  <text x="20" y="138" class="d-label-accent">2 · Edge-side</text>
+  <rect x="40" y="146" width="110" height="36" rx="5" class="d-box"/>
+  <text x="95" y="168" text-anchor="middle" class="d-label-sm">MFEs (origin)</text>
+  <rect x="265" y="142" width="120" height="44" rx="6" class="d-box-accent"/>
+  <text x="325" y="160" text-anchor="middle" class="d-label-sm">ESI assembles</text>
+  <text x="325" y="176" text-anchor="middle" class="d-label-sm">here</text>
+  <rect x="500" y="146" width="140" height="36" rx="5" class="d-box-muted"/>
+  <text x="570" y="168" text-anchor="middle" class="d-label-sm">final page</text>
+  <line x1="150" y1="164" x2="263" y2="164" class="d-line"/>
+  <line x1="385" y1="164" x2="498" y2="164" class="d-line"/>
+
+  <!-- SERVER-SIDE row -->
+  <text x="20" y="224" class="d-label-accent">3 · Server-side</text>
+  <rect x="40" y="232" width="120" height="44" rx="6" class="d-box-accent"/>
+  <text x="100" y="250" text-anchor="middle" class="d-label-sm">origin</text>
+  <text x="100" y="266" text-anchor="middle" class="d-label-sm">assembles here</text>
+  <rect x="270" y="236" width="110" height="36" rx="5" class="d-box-muted"/>
+  <text x="325" y="258" text-anchor="middle" class="d-label-sm">caches page</text>
+  <rect x="500" y="236" width="140" height="36" rx="5" class="d-box-muted"/>
+  <text x="570" y="258" text-anchor="middle" class="d-label-sm">final page</text>
+  <line x1="160" y1="254" x2="268" y2="254" class="d-line"/>
+  <line x1="380" y1="254" x2="498" y2="254" class="d-line"/>
+</svg>
+<figcaption>Figure 2-4 (redrawn). The assembly point moves from the browser (client-side) to the edge (CDN) to the origin server.</figcaption>
+</figure>
+
+<div class="cards">
+  <div class="card"><span class="n">1</span><h4>Client-side</h4>
+    <p>An <strong>application shell</strong> in the browser loads each micro-frontend (a JS or HTML entry
+    point) from the <strong>CDN</strong> (or origin if not cached) and appends it to the DOM. Works for
+    <strong>both</strong> horizontal and vertical splits. Modern tools: <strong>Module Federation</strong>,
+    <strong>single-spa</strong>. (Early days used iframes or client-side includes / transclusion.)</p></div>
+  <div class="card"><span class="n">2</span><h4>Edge-side</h4>
+    <p>The <strong>CDN</strong> assembles the view, often with <strong>ESI (Edge Side Includes)</strong>, an
+    XML markup from 2001. Drawback: every CDN implements ESI differently, so multi-CDN or porting means
+    refactors. <strong>Not widely used</strong> — mostly a horizontal-split technique.</p></div>
+  <div class="card"><span class="n">3</span><h4>Server-side</h4>
+    <p>The <strong>origin server</strong> fetches all micro-frontends and builds the page. Cacheable pages
+    get a long TTL at the CDN. <strong>Personalized</strong> pages need a serious scalability plan to avoid
+    downtime. Mostly a horizontal-split technique.</p></div>
+</div>
+
+<div class="note future">
+  <strong>Frontend analogy</strong>
+  Client-side composition is like a <strong>client-rendered SPA shell</strong> that fetches widgets at
+  runtime. Server-side is like <strong>SSR</strong> stitching partials before sending HTML. Edge-side is
+  SSR's work pushed out to the CDN's points of presence. Same output — a stitched page — but assembled at
+  very different distances from the user.
+</div>
+
+<div class="note tip">
+  <strong>Transclusion, in one line</strong>
+  All three rely on <strong>transclusion</strong>: pulling one document into another by reference. The book
+  notes the everyday example — an <code>&lt;img&gt;</code> tag tells the client to fetch a resource and drop
+  it into the DOM. Micro-frontends do the same thing with whole UI slices.
+</div>
+
+<h2>Routing: who picks which slice to load?</h2>
+<p>
+  Routing decides <em>which</em> view to show. It is <strong>closely tied to composition</strong> — the
+  assembly point usually dictates where routing happens too.
+</p>
+
+<div class="cards">
+  <div class="card"><span class="n">S</span><h4>Server-side routing</h4>
+    <p>Routing runs at the <strong>origin</strong> (all app logic lives there). The hard part:
+    <strong>scaling</strong> under burst traffic (high RPS) — servers must scale horizontally fast and fetch
+    MFEs per request. A CDN helps, but dynamic/personalized data limits how much you can cache.</p></div>
+  <div class="card"><span class="n">E</span><h4>Edge-side routing</h4>
+    <p>Based purely on the <strong>page URL</strong>; the CDN assembles via transclusion at the edge. The
+    catch: <strong>little room for advanced routing</strong> — a real limitation to accept up front.</p></div>
+  <div class="card"><span class="n">C</span><h4>Client-side routing</h4>
+    <p>Load MFEs by <strong>user state</strong> (authenticated area vs. landing page). With an app shell,
+    the shell <strong>owns the routing</strong>: fetch the routing config, then decide which MFE to load.
+    Best for <strong>complex routing</strong> (auth, geolocation). No scalability issues.</p></div>
+</div>
+
+<div class="note key">
+  <strong>The rule to remember</strong>
+  <strong>Server-side composition → routing at the origin.</strong> <strong>Edge composition → URL-based
+  routing at the CDN</strong> (and only simple routing). <strong>Client-side → the app shell routes.</strong>
+  And none of these are mutually exclusive — you can combine them (e.g. CDN + origin, or client + CDN).
+</div>
+
+<div class="quiz" data-quiz='[
+  {"q":"In client-side composition, what assembles the page?","a":["An app shell here","The origin server","An edge ESI tag","A shared global"],"correct":0},
+  {"q":"Which markup language is used for edge-side composition?","a":["Edge Side Includes","Hyper Style Sheets","Server Page Markup","Client Query Lang"],"correct":0},
+  {"q":"Which composition assembles the page at the origin server?","a":["The server-side one","The client-side one","The edge-side one","The browser-side one"],"correct":0},
+  {"q":"Modern client-side composition commonly uses which tool?","a":["The ModuleFederation","Just a plain iframe","Just an origin ESI","A global state hub"],"correct":0},
+  {"q":"Server-side routing is hardest to get right under what?","a":["Heavy burst traffic","Tiny static pages","A single app shell","Low daily traffic"],"correct":0},
+  {"q":"Edge-side routing decides which page based on what?","a":["Mostly the page URL","The user auth state","The server app logic","A global shared bus"],"correct":0},
+  {"q":"Which routing is best for auth- or geolocation-based logic?","a":["The client-side one","The edge-side one","The server-side one","The cache-side one"],"correct":0},
+  {"q":"Can you combine composition and routing approaches?","a":["Yes, you can mix","No, never do it","Only on servers","Only via iframes"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source</strong><br />
+  Luca Mezzalira, <em>Building Micro-Frontends</em>, 2nd ed. (O'Reilly, 2025) — <strong>Chapter 2</strong>,
+  sections "Micro-Frontend Composition" &rarr; "Routing Micro-Frontends" (pp. 27&ndash;31), figures 2-4 and 2-5.
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "when would I ever choose edge-side despite its
+  limits?", "how does Module Federation actually load a remote at runtime?", or "give me a scenario and let
+  me pick composition + routing."
+</div>
+
+<div class="lesson-nav">
+  <a href="./0001-defining-micro-frontends.html">← Lesson 1: Defining</a>
+  <a href="../index.html">Course menu</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>
