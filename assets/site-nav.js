@@ -23,6 +23,21 @@
   var rootPrefix = src.replace(/assets\/site-nav\.js.*$/, "");
   if (rootPrefix === "") rootPrefix = "./";
 
+  // Favicon: an emoji drawn in an inline SVG data URI (no binary file needed).
+  // Applied here so every page that loads this component gets it for free.
+  (function setFavicon() {
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+      '<text y="0.9em" font-size="90">\uD83C\uDF93</text></svg>';
+    var href = "data:image/svg+xml," + encodeURIComponent(svg);
+    var existing = document.querySelector('link[rel="icon"]');
+    if (existing) { existing.href = href; return; }
+    var link = document.createElement("link");
+    link.rel = "icon";
+    link.href = href;
+    (document.head || document.documentElement).appendChild(link);
+  })();
+
   // Known courses: folder → display name. Keep in sync with the root index.
   var COURSES = {
     "micro-frontends": "Building Micro-Frontends",
