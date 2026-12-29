@@ -22,4 +22,5 @@ Amanda is a frontend software engineer (JS/TS) who wants to think at the archite
 
 ## Progress
 - Ch. 1 — Micro-Frontend Principles: notes in Obsidian (done, pre-existing).
-- Ch. 2 — Micro-Frontend Architectures and Challenges: **in progress**.
+- Ch. 2 — Micro-Frontend Architectures and Challenges: **done** — 4 HTML lessons (defining, composing & routing, communication, in practice) + Obsidian note.
+- Ch. 3 — Discovering Micro-Frontend Architectures: not started.
