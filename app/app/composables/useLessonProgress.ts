@@ -52,7 +52,10 @@ export function useLessonProgress() {
     const next = new Set<string>();
 
     try {
-      const { answeredIds: remote } = await $fetch<{ answeredIds: string[] }>("/api/progress");
+      const { answeredIds: remote } = await $fetch<{
+        answeredIds: string[];
+        latestAnswers?: Record<string, { chosen: string; isCorrect: boolean; answeredAt: string }>;
+      }>("/api/progress");
       for (const id of remote) next.add(id);
     } catch {
       // Offline or transient error: fall back to local answers so already

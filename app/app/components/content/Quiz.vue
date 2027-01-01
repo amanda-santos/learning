@@ -86,14 +86,69 @@ onMounted(() => {
   });
 
   // Replay any Attempts that were queued but not yet synced (e.g. answered
-  // offline, then reloaded) in the background.
+  // offline, then reloaded) in the background, and hydrate latest answers from
+  // Postgres + queued offline Attempts so progress shows across devices.
   const learnerId = user.value?.learnerId;
-  if (loggedIn.value && learnerId) void flushAttempts(learnerId);
+  if (loggedIn.value && learnerId) {
+    void flushAttempts(learnerId);
+    void hydrateSignedIn(learnerId);
+  }
 
   // Flush again when connectivity returns, so an answer that failed to sync
   // offline is retried without needing another answer or a reload.
   if (import.meta.client) window.addEventListener("online", onOnline);
 });
+
+watch(
+  () => [loggedIn.value, user.value?.learnerId] as const,
+  ([isLoggedIn, learnerId]) => {
+    if (import.meta.client && isLoggedIn && learnerId) {
+      void hydrateSignedIn(learnerId);
+    }
+  },
+);
+
+async function hydrateSignedIn(learnerId: string) {
+  const gen = resetGen.value;
+  const latest = new Map<string, { chosen: string; at: number }>();
+
+  try {
+    const { latestAnswers } = await $fetch<{
+      latestAnswers: Record<string, { chosen: string; isCorrect: boolean; answeredAt: string }>;
+    }>("/api/progress");
+    for (const [qid, ans] of Object.entries(latestAnswers)) {
+      latest.set(qid, { chosen: ans.chosen, at: Date.parse(ans.answeredAt) || 0 });
+    }
+  } catch {
+    // Offline or transient error: keep local state and still check queued Attempts.
+  }
+
+  try {
+    const queued = await pendingAttempts(learnerId);
+    for (const attempt of queued) {
+      const at = Date.parse(attempt.answeredAt) || 0;
+      const prev = latest.get(attempt.questionId);
+      if (!prev || at >= prev.at) {
+        latest.set(attempt.questionId, { chosen: attempt.chosen, at });
+      }
+    }
+  } catch {
+    // ignore IndexedDB errors
+  }
+
+  // Skip if Reset ran while awaiting or if the active learner changed.
+  if (gen !== resetGen.value || user.value?.learnerId !== learnerId) return;
+
+  for (const state of questions.value) {
+    if (pending.value.has(state.id)) continue;
+    const remote = latest.get(state.id);
+    if (!remote) continue;
+    const local = loadSaved(state.id);
+    // Keep a newer local selection if present; otherwise hydrate from Postgres/queue.
+    if (local && local.at > remote.at) continue;
+    state.chosen = remote.chosen;
+  }
+}
 
 onBeforeUnmount(() => {
   if (import.meta.client) window.removeEventListener("online", onOnline);

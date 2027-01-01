@@ -1,17 +1,43 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
-// Returns the Question IDs the authenticated learner has answered at least once,
-// backed by review_cards (one row per answered (learner, question)).
+export interface LatestAnswer {
+  chosen: string;
+  isCorrect: boolean;
+  answeredAt: string;
+}
+
+// Returns the latest Attempt per Question for the authenticated learner, used
+// by course menus (completion status) and Quiz.vue (cross-device hydration).
 export default defineEventHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const db = useDb();
 
   const rows = await db
-    .select({
-      questionId: schema.reviewCards.questionId,
+    .selectDistinctOn([schema.attempts.questionId], {
+      questionId: schema.attempts.questionId,
+      chosen: schema.attempts.chosen,
+      isCorrect: schema.attempts.isCorrect,
+      answeredAt: schema.attempts.answeredAt,
     })
-    .from(schema.reviewCards)
-    .where(eq(schema.reviewCards.learnerId, user.learnerId));
+    .from(schema.attempts)
+    .where(eq(schema.attempts.learnerId, user.learnerId))
+    .orderBy(
+      schema.attempts.questionId,
+      desc(schema.attempts.answeredAt),
+      desc(schema.attempts.id),
+    );
 
-  return { answeredIds: rows.map((r) => r.questionId) };
+  const latestAnswers: Record<string, LatestAnswer> = {};
+  for (const row of rows) {
+    latestAnswers[row.questionId] = {
+      chosen: row.chosen,
+      isCorrect: row.isCorrect,
+      answeredAt: row.answeredAt.toISOString(),
+    };
+  }
+
+  return {
+    answeredIds: Object.keys(latestAnswers),
+    latestAnswers,
+  };
 });
