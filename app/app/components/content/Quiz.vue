@@ -14,6 +14,8 @@ interface QuizQuestion {
 
 const { items = [] } = defineProps<{ items?: QuizQuestion[] }>();
 
+const { loggedIn } = useUserSession();
+
 const STORE_PREFIX = "learning-quiz:";
 
 interface SavedAnswer {
@@ -77,17 +79,43 @@ onMounted(() => {
       chosen: saved?.chosen ?? null,
     };
   });
+
+  // Replay any Attempts that were queued but not yet synced (e.g. answered
+  // offline, then reloaded) in the background.
+  if (loggedIn.value) void flushAttempts();
 });
 
 function choose(qi: number, option: string) {
   const state = questions.value[qi];
   if (!state || state.chosen !== null) return;
   state.chosen = option;
-  saveAnswer(state.id, {
-    chosen: option,
-    correct: option === state.correctText,
-    at: Date.now(),
-  });
+  const isCorrect = option === state.correctText;
+  const answeredAt = new Date().toISOString();
+
+  // Local persistence for immediate feedback on reload, signed in or not.
+  saveAnswer(state.id, { chosen: option, correct: isCorrect, at: Date.now() });
+
+  // Signed-in: record the Attempt durably and sync it. Enqueue to IndexedDB
+  // first (durable before accepted), then flush in the background.
+  if (loggedIn.value) {
+    void recordAndSync({
+      id: crypto.randomUUID(),
+      questionId: state.id,
+      chosen: option,
+      isCorrect,
+      answeredAt,
+    });
+  }
+}
+
+async function recordAndSync(attempt: PendingAttempt) {
+  try {
+    await enqueueAttempt(attempt);
+    await flushAttempts();
+  } catch {
+    // If enqueue fails (e.g. no IndexedDB), the local save above still holds;
+    // the next answer's flush will retry whatever remains queued.
+  }
 }
 
 function optionClass(state: QuestionState, option: string) {
