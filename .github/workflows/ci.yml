@@ -32,7 +32,8 @@ jobs:
       - run: vp check
 
       # vp check does not type-check Vue SFCs; nuxt typecheck (vue-tsc) does.
-      - run: nuxt typecheck
+      # Run through the package script so the local `nuxt` binary resolves.
+      - run: vp run typecheck
 
       # Unit tests via Vitest (Vite+ built-in).
       - run: vp test run
