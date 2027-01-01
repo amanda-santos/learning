@@ -23,6 +23,11 @@ useHead({ title: "Learning · Amanda's courses" });
         </p>
         <span class="meta">Start course →</span>
       </NuxtLink>
+      <NuxtLink class="course-card" to="/gcp-ace">
+        <h3>Google Associate Cloud Engineer</h3>
+        <p>Certification prep — compute, networking, storage, IAM, and the gcloud CLI.</p>
+        <span class="meta">Start course →</span>
+      </NuxtLink>
     </div>
   </div>
 </template>
