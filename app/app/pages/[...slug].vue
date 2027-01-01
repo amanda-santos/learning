@@ -15,7 +15,6 @@ useHead(() => ({ title: page.value?.title }));
 <template>
   <div v-if="page">
     <SiteNav :course="page.course" :course-title="page.courseTitle" />
-    <ThemeToggle />
 
     <p class="kicker">{{ page.kicker }}</p>
     <h1>{{ page.title }}</h1>

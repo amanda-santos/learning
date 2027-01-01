@@ -343,6 +343,11 @@ figcaption {
 .theme-toggle:hover {
   border-color: var(--accent);
 }
+.site-nav .theme-toggle {
+  position: static;
+  top: auto;
+  right: auto;
+}
 .theme-toggle .icon {
   font-size: 0.95rem;
   line-height: 1;
@@ -465,10 +470,58 @@ figcaption {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5rem 0.75rem;
+  flex-wrap: wrap;
   font-size: 0.85rem;
-  /* leave room on the right for the fixed theme toggle */
-  padding-right: 6.5rem;
+}
+.site-nav-crumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.site-nav-crumbs .site-nav-link {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Session + theme controls, pushed to the right and vertically centered. */
+.site-nav-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.site-nav-user {
+  color: var(--muted);
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Shared pill used by the auth button and the theme toggle, so they match. */
+.site-nav-btn,
+.site-nav .theme-toggle {
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: none;
+}
+.site-nav-btn:hover,
+.site-nav .theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .site-nav-link {
   color: var(--muted);
@@ -481,6 +534,11 @@ figcaption {
 }
 .site-nav-sep {
   color: var(--rule);
+}
+@media (max-width: 30rem) {
+  .site-nav-user {
+    display: none;
+  }
 }
 @media print {
   .site-nav {
