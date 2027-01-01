@@ -50,6 +50,9 @@ const questionIndex = computed(() => {
 
 const items = ref<ReviewItem[]>([]);
 const loading = ref(true);
+const loadError = ref(false);
+// Question ids whose answer is being durably enqueued (blocks a second click).
+const pending = ref(new Set<string>());
 
 function shuffle<T>(arr: T[]): T[] {
   const out = arr.slice();
@@ -61,15 +64,27 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 async function loadDue() {
+  const learnerId = user.value?.learnerId;
+  if (!learnerId) {
+    loading.value = false;
+    return;
+  }
   loading.value = true;
+  loadError.value = false;
   try {
+    // Replay any queued answers before fetching, so a card whose answer is
+    // still pending isn't re-asked and double-counted. flushAttempts stops
+    // silently on a failed POST, so also exclude any question that still has a
+    // queued entry afterward.
+    await flushAttempts(learnerId);
+    const stillQueued = new Set((await pendingAttempts(learnerId)).map((a) => a.questionId));
+
     const { due } = await $fetch<{ due: DueCard[] }>("/api/review/due");
-    // Resolve each due card to its question; skip any whose content no longer
-    // exists (e.g. a question removed from a lesson).
     const resolved: ReviewItem[] = [];
     for (const card of due) {
+      if (stillQueued.has(card.questionId)) continue; // answer pending; don't re-ask
       const q = questionIndex.value.get(card.questionId);
-      if (!q) continue;
+      if (!q) continue; // question no longer exists in content
       resolved.push({
         id: card.questionId,
         prompt: q.prompt,
@@ -82,6 +97,8 @@ async function loadDue() {
     }
     // Interleave across courses so practice mixes topics rather than blocking.
     items.value = interleaveByCourse(resolved);
+  } catch {
+    loadError.value = true;
   } finally {
     loading.value = false;
   }
@@ -113,12 +130,28 @@ function interleaveByCourse(list: ReviewItem[]): ReviewItem[] {
 }
 
 onMounted(() => {
-  if (loggedIn.value) void loadDue();
-  else loading.value = false;
+  if (loggedIn.value) {
+    void loadDue();
+    if (import.meta.client) window.addEventListener("online", onOnline);
+  } else {
+    loading.value = false;
+  }
 });
+
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener("online", onOnline);
+});
+
+// On reconnect, replay queued answers and refresh the due list, matching the
+// reload/reconnect replay behavior in Quiz.vue.
+function onOnline() {
+  if (loggedIn.value) void loadDue();
+}
 
 async function answer(item: ReviewItem, option: string) {
   if (item.chosen !== null) return;
+  // Block a second click while this question's enqueue is in flight.
+  if (pending.value.has(item.id)) return;
   const learnerId = user.value?.learnerId;
   if (!learnerId) return;
 
@@ -130,10 +163,15 @@ async function answer(item: ReviewItem, option: string) {
     isCorrect: option === item.correctText,
     answeredAt: new Date().toISOString(),
   };
+  pending.value = new Set(pending.value).add(item.id);
   try {
     await enqueueAttempt(attempt); // durable before accepted
   } catch {
     return;
+  } finally {
+    const next = new Set(pending.value);
+    next.delete(item.id);
+    pending.value = next;
   }
   item.chosen = option;
   void flushAttempts(learnerId);
@@ -166,6 +204,14 @@ const remaining = computed(() => items.value.filter((i) => i.chosen === null).le
       <p>Loading your due questions…</p>
     </template>
 
+    <template v-else-if="loadError">
+      <div class="note">
+        <strong>Couldn't load your review.</strong>
+        Something went wrong fetching your due questions.
+      </div>
+      <p><button type="button" class="site-nav-btn" @click="loadDue">Try again</button></p>
+    </template>
+
     <template v-else-if="items.length === 0">
       <div class="note tip">
         <strong>Nothing due right now.</strong>
@@ -191,7 +237,7 @@ const remaining = computed(() => items.value.filter((i) => i.chosen === null).le
               :key="option"
               type="button"
               :class="optionClass(item, option)"
-              :disabled="item.chosen !== null"
+              :disabled="item.chosen !== null || pending.has(item.id)"
               @click="answer(item, option)"
             >
               {{ option }}
