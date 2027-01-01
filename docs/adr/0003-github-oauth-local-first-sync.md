@@ -25,16 +25,16 @@ Apply every answer local-first, with these guarantees (detailed in `docs/design.
   leaves both the `attempts` row and the Review Card unchanged.
 - **Atomic.** Appending the Attempt and updating its Review Card commit in one transaction.
 - **Ordered, then last-write-wins on the Review Card.** Attempts are append-only and never
-  discarded. The server orders all Attempts for a Question by client answer time and
-  recomputes the Review Card by applying them in that order; the last Attempt in that order
-  therefore determines the current rung. "Last-write-wins" applies to the derived Review
-  Card, not to Attempts.
+  discarded. The server orders all Attempts for a Question by client answer time, then UUID
+  (to break equal timestamps), and recomputes the Review Card by replaying the whole ordered
+  sequence; the resulting rung is determined by that full ordered history, not by the last
+  Attempt alone. "Last-write-wins" applies to the derived Review Card, not to Attempts.
 
 ## Consequences
 
 - No passwords to store or hash; lowest-friction login for a GitHub user.
 - The app keeps working offline and on flaky connections; a pending Attempt survives a
   reload and a dropped response because it is stored durably and replayed idempotently.
-- A single deterministic ordering key (client answer time) makes the Review Card the same
-  regardless of which device syncs first, so offline answers on two devices converge.
+- A deterministic ordering key (client answer time, then UUID) makes the Review Card the
+  same regardless of which device syncs first, so offline answers on two devices converge.
 - Adding a second auth provider later is possible but out of scope now.
