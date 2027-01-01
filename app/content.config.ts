@@ -14,7 +14,7 @@ export default defineContentConfig({
     // Lessons live under content/<course>/ and render through the lesson layout.
     lessons: defineCollection({
       type: "page",
-      source: "**/*.md",
+      source: { include: "**/*.md", exclude: ["reference/**"] },
       schema: z.object({
         course: z.string(), // e.g. "micro-frontends"
         courseTitle: z.string(),
@@ -26,6 +26,18 @@ export default defineContentConfig({
         // The Quiz: authored inline in frontmatter so questions keep stable IDs
         // and are queryable by the review engine across courses.
         quiz: z.array(quizQuestion).optional(),
+      }),
+    }),
+
+    // Reference pages (glossaries): not lessons — no quiz, no prev/next. One per
+    // course, under content/reference/<course>-glossary.md.
+    reference: defineCollection({
+      type: "page",
+      source: "reference/**/*.md",
+      schema: z.object({
+        course: z.string(),
+        courseTitle: z.string(),
+        kicker: z.string(),
       }),
     }),
   },

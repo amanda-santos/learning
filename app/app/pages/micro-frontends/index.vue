@@ -47,6 +47,13 @@ const grouped = computed(() => {
           </NuxtLink>
         </li>
       </template>
+      <li class="section-head">Reference</li>
+      <li>
+        <NuxtLink to="/micro-frontends/glossary">
+          <span class="num">—</span>
+          <span class="title">Glossary</span>
+        </NuxtLink>
+      </li>
     </ul>
   </div>
 </template>

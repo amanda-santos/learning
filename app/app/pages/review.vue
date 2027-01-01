@@ -203,7 +203,6 @@ const remaining = computed(() => items.value.filter((i) => i.chosen === null).le
 <template>
   <div>
     <SiteNav />
-    <ThemeToggle />
 
     <p class="kicker">Spaced repetition</p>
     <h1>Review</h1>
