@@ -44,6 +44,13 @@ const grouped = computed(() => {
           </NuxtLink>
         </li>
       </template>
+      <li class="section-head">Reference</li>
+      <li>
+        <NuxtLink to="/gcp-ace/glossary">
+          <span class="num">—</span>
+          <span class="title">Glossary</span>
+        </NuxtLink>
+      </li>
     </ul>
   </div>
 </template>
