@@ -14,7 +14,7 @@ interface QuizQuestion {
 
 const { items = [] } = defineProps<{ items?: QuizQuestion[] }>();
 
-const { loggedIn } = useUserSession();
+const { loggedIn, user } = useUserSession();
 
 const STORE_PREFIX = "learning-quiz:";
 
@@ -82,40 +82,60 @@ onMounted(() => {
 
   // Replay any Attempts that were queued but not yet synced (e.g. answered
   // offline, then reloaded) in the background.
-  if (loggedIn.value) void flushAttempts();
+  const learnerId = user.value?.learnerId;
+  if (loggedIn.value && learnerId) void flushAttempts(learnerId);
+
+  // Flush again when connectivity returns, so an answer that failed to sync
+  // offline is retried without needing another answer or a reload.
+  if (import.meta.client) window.addEventListener("online", onOnline);
 });
+
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener("online", onOnline);
+});
+
+function onOnline() {
+  const learnerId = user.value?.learnerId;
+  if (loggedIn.value && learnerId) void flushAttempts(learnerId);
+}
 
 function choose(qi: number, option: string) {
   const state = questions.value[qi];
   if (!state || state.chosen !== null) return;
-  state.chosen = option;
   const isCorrect = option === state.correctText;
   const answeredAt = new Date().toISOString();
+  const learnerId = user.value?.learnerId;
 
-  // Local persistence for immediate feedback on reload, signed in or not.
-  saveAnswer(state.id, { chosen: option, correct: isCorrect, at: Date.now() });
-
-  // Signed-in: record the Attempt durably and sync it. Enqueue to IndexedDB
-  // first (durable before accepted), then flush in the background.
-  if (loggedIn.value) {
-    void recordAndSync({
+  // Signed-in: the Attempt must be durably queued before the answer counts as
+  // accepted (durability-before-acceptance, ADR 0003). Enqueue first; only on
+  // success do we lock the selection and save it locally, then sync.
+  if (loggedIn.value && learnerId) {
+    void acceptSignedIn(state, option, {
       id: crypto.randomUUID(),
+      learnerId,
       questionId: state.id,
       chosen: option,
       isCorrect,
       answeredAt,
     });
+    return;
   }
+
+  // Signed-out: accept immediately with local persistence for instant feedback.
+  state.chosen = option;
+  saveAnswer(state.id, { chosen: option, correct: isCorrect, at: Date.now() });
 }
 
-async function recordAndSync(attempt: PendingAttempt) {
+async function acceptSignedIn(state: QuestionState, option: string, attempt: PendingAttempt) {
   try {
-    await enqueueAttempt(attempt);
-    await flushAttempts();
+    await enqueueAttempt(attempt); // durable before accepted
   } catch {
-    // If enqueue fails (e.g. no IndexedDB), the local save above still holds;
-    // the next answer's flush will retry whatever remains queued.
+    // Enqueue failed: leave the question unanswered so the learner can retry.
+    return;
   }
+  state.chosen = option;
+  saveAnswer(state.id, { chosen: option, correct: attempt.isCorrect, at: Date.now() });
+  void flushAttempts(attempt.learnerId);
 }
 
 function optionClass(state: QuestionState, option: string) {

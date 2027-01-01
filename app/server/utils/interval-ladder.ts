@@ -31,17 +31,28 @@ export function dueAt(rung: number, from: Date): Date {
 }
 
 /**
- * Recompute a Review Card's rung and due date from its full ordered Attempt
- * history. The rung follows from applying every Attempt in order (ADR 0003):
- * each correct climbs, each wrong resets. Returns the final rung and due date.
+ * Recompute a Review Card's rung from its full ordered Attempt history. The
+ * rung follows from applying every Attempt in order (ADR 0003): each correct
+ * climbs, each wrong resets.
  */
-export function recomputeFromHistory(
-  orderedCorrectness: boolean[],
-  now: Date,
-): { rung: number; dueAt: Date } {
+export function rungFromHistory(orderedCorrectness: boolean[]): number {
   let rung = 0;
   for (const isCorrect of orderedCorrectness) {
     rung = nextRung(rung, isCorrect);
   }
-  return { rung, dueAt: dueAt(rung, now) };
+  return rung;
+}
+
+/**
+ * Recompute a Review Card's rung and due date from its full ordered Attempt
+ * history. `scheduleFrom` is the base time for the due date — the latest
+ * Attempt's answer time, not the sync time, so an answer made offline and
+ * synced later keeps the due date it earned when answered.
+ */
+export function recomputeFromHistory(
+  orderedCorrectness: boolean[],
+  scheduleFrom: Date,
+): { rung: number; dueAt: Date } {
+  const rung = rungFromHistory(orderedCorrectness);
+  return { rung, dueAt: dueAt(rung, scheduleFrom) };
 }

@@ -5,6 +5,7 @@ import {
   dueAt,
   nextRung,
   recomputeFromHistory,
+  rungFromHistory,
 } from "../server/utils/interval-ladder";
 
 describe("interval ladder", () => {
@@ -45,5 +46,19 @@ describe("interval ladder", () => {
   it("dueAt offsets by the rung's interval in days", () => {
     const from = new Date("2025-01-01T00:00:00Z");
     expect(dueAt(5, from).getTime() - from.getTime()).toBe(35 * 86400000);
+  });
+
+  it("rungFromHistory derives the rung without a due date", () => {
+    expect(rungFromHistory([true, true])).toBe(2);
+    expect(rungFromHistory([true, false])).toBe(0);
+    expect(rungFromHistory([])).toBe(0);
+  });
+
+  it("schedules the due date from the given answer time, not now", () => {
+    // An answer made Jan 1 but synced later should be due Jan 2 (rung 1),
+    // measured from the answer time passed in.
+    const answered = new Date("2025-01-01T00:00:00Z");
+    const { dueAt: due } = recomputeFromHistory([false, true], answered);
+    expect(due.toISOString()).toBe("2025-01-02T00:00:00.000Z");
   });
 });

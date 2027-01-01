@@ -29,8 +29,9 @@ export default defineEventHandler(async (event) => {
     // so two concurrent syncs can't leave a stale Review Card.
     await tx.execute(LOCK_SQL(learnerId, body.questionId));
 
-    // Idempotent append: a repeated client UUID leaves the row unchanged.
-    await tx
+    // Idempotent append: a repeated client UUID inserts nothing. `inserted`
+    // tells us whether this Attempt is new.
+    const insertedRows = await tx
       .insert(schema.attempts)
       .values({
         id: body.id,
@@ -40,11 +41,35 @@ export default defineEventHandler(async (event) => {
         isCorrect: body.isCorrect,
         answeredAt,
       })
-      .onConflictDoNothing({ target: schema.attempts.id });
+      .onConflictDoNothing({ target: schema.attempts.id })
+      .returning({ id: schema.attempts.id });
+    const isNewAttempt = insertedRows.length > 0;
 
-    // Recompute the Review Card from the full ordered Attempt history.
+    // A duplicate replay must leave the Review Card unchanged (ADR 0003):
+    // return the stored card without recomputing.
+    if (!isNewAttempt) {
+      const [existing] = await tx
+        .select()
+        .from(schema.reviewCards)
+        .where(
+          and(
+            eq(schema.reviewCards.learnerId, learnerId),
+            eq(schema.reviewCards.questionId, body.questionId),
+          ),
+        );
+      return existing
+        ? { questionId: body.questionId, rung: existing.rung, dueAt: existing.dueAt }
+        : { questionId: body.questionId, rung: 0, dueAt: answeredAt };
+    }
+
+    // Recompute the Review Card from the full ordered Attempt history, selecting
+    // the answer time so the due date is scheduled from the latest Attempt's
+    // answer time (not the sync time).
     const history = await tx
-      .select({ isCorrect: schema.attempts.isCorrect })
+      .select({
+        isCorrect: schema.attempts.isCorrect,
+        answeredAt: schema.attempts.answeredAt,
+      })
       .from(schema.attempts)
       .where(
         and(
@@ -54,9 +79,10 @@ export default defineEventHandler(async (event) => {
       )
       .orderBy(asc(schema.attempts.answeredAt), asc(schema.attempts.id));
 
+    const scheduleFrom = history.at(-1)?.answeredAt ?? answeredAt;
     const { rung, dueAt } = recomputeFromHistory(
       history.map((h) => h.isCorrect),
-      new Date(),
+      scheduleFrom,
     );
 
     const [card] = await tx
