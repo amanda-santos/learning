@@ -411,7 +411,7 @@ figcaption {
 }
 .lesson-list a {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.8rem;
   padding: 0.7rem 0.4rem;
   text-decoration: none;
@@ -429,9 +429,78 @@ figcaption {
   font-size: 0.82rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .lesson-list a .title {
+  flex: 1 1 auto;
   font-size: 0.98rem;
+}
+.lesson-list a .status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.lesson-list a.status-done .status-icon {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lesson-list a.status-partial .status-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lesson-list a .status-badge {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lesson-list a .status-badge.is-done {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lesson-list a .status-badge.is-partial {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.course-progress {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1rem 0 0.4rem;
+}
+.course-progress-text {
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.course-progress-bar {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.course-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+  transition: width 0.25s ease;
 }
 .lesson-list .section-head {
   font-size: 0.72rem;
