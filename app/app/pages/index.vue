@@ -5,7 +5,6 @@ useHead({ title: "Learning · Amanda's courses" });
 <template>
   <div>
     <SiteNav />
-    <ThemeToggle />
 
     <p class="kicker">Interactive study</p>
     <h1>Learning</h1>

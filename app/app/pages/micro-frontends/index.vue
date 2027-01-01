@@ -26,7 +26,6 @@ const grouped = computed(() => {
 <template>
   <div>
     <SiteNav course="micro-frontends" course-title="Building Micro-Frontends" />
-    <ThemeToggle />
 
     <p class="crumbs">
       <NuxtLink to="/">← All courses</NuxtLink>

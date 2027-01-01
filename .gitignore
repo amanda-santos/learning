@@ -2,3 +2,5 @@
 
 # Private teaching notes — kept local only, never published.
 NOTES.md
+.vercel
+.env*
