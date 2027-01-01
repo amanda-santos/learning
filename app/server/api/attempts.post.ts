@@ -3,9 +3,11 @@ import { z } from "zod";
 import { recomputeFromHistory } from "../utils/interval-ladder";
 
 // Body of a single Attempt posted by the client. `id` is the client-generated
-// UUID (idempotency key); `answeredAt` is the client answer time (replay order).
+// UUID (idempotency key); `answeredAt` is the client answer time (replay order);
+// `learnerId` is the learner who answered, validated against the session below.
 const attemptSchema = z.object({
   id: z.string().uuid(),
+  learnerId: z.string().uuid(),
   questionId: z.string().min(1).max(200),
   chosen: z.string().min(1).max(500),
   isCorrect: z.boolean(),
@@ -14,8 +16,9 @@ const attemptSchema = z.object({
 
 // A 63-bit advisory-lock key derived from (learnerId, questionId), so recomputes
 // for one pair serialize (ADR 0003). hashtextextended gives a stable bigint.
+// Prefixed with SELECT so it is a valid statement for tx.execute.
 const LOCK_SQL = (learnerId: string, questionId: string) =>
-  sql`pg_advisory_xact_lock(hashtextextended(${learnerId + ":" + questionId}, 0))`;
+  sql`select pg_advisory_xact_lock(hashtextextended(${learnerId + ":" + questionId}, 0))`;
 
 export default defineEventHandler(async (event) => {
   const { user } = await requireUserSession(event);
@@ -23,6 +26,13 @@ export default defineEventHandler(async (event) => {
   const db = useDb();
   const learnerId = user.learnerId;
   const answeredAt = new Date(body.answeredAt);
+
+  // The Attempt must belong to the session's learner. A mismatch (e.g. a queued
+  // Attempt from a previous account) is rejected so it stays queued for its
+  // real owner rather than being recorded under the wrong learner.
+  if (body.learnerId !== learnerId) {
+    throw createError({ statusCode: 409, statusMessage: "Attempt learner mismatch" });
+  }
 
   return await db.transaction(async (tx) => {
     // Serialize recomputes for this (learner, question) before reading history,

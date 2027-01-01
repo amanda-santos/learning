@@ -67,6 +67,11 @@ interface QuestionState {
 }
 
 const questions = ref<QuestionState[]>([]);
+// Question ids whose answer is being durably enqueued (blocks a second click).
+const pending = ref(new Set<string>());
+// Bumped on Reset, so an in-flight acceptSignedIn continuation can tell its
+// work is stale and skip restoring a cleared selection.
+const resetGen = ref(0);
 
 onMounted(() => {
   questions.value = items.map((item) => {
@@ -102,6 +107,8 @@ function onOnline() {
 function choose(qi: number, option: string) {
   const state = questions.value[qi];
   if (!state || state.chosen !== null) return;
+  // Block a second click on this question while its enqueue is in flight.
+  if (pending.value.has(state.id)) return;
   const isCorrect = option === state.correctText;
   const answeredAt = new Date().toISOString();
   const learnerId = user.value?.learnerId;
@@ -127,15 +134,24 @@ function choose(qi: number, option: string) {
 }
 
 async function acceptSignedIn(state: QuestionState, option: string, attempt: PendingAttempt) {
+  const gen = resetGen.value; // capture; Reset bumps this
+  pending.value = new Set(pending.value).add(state.id);
   try {
     await enqueueAttempt(attempt); // durable before accepted
   } catch {
     // Enqueue failed: leave the question unanswered so the learner can retry.
     return;
+  } finally {
+    const next = new Set(pending.value);
+    next.delete(state.id);
+    pending.value = next;
   }
+  // The Attempt is committed, so always sync it. But if Reset ran while we
+  // awaited, skip restoring the (now-cleared) selection and local save.
+  void flushAttempts(attempt.learnerId);
+  if (gen !== resetGen.value) return;
   state.chosen = option;
   saveAnswer(state.id, { chosen: option, correct: attempt.isCorrect, at: Date.now() });
-  void flushAttempts(attempt.learnerId);
 }
 
 function optionClass(state: QuestionState, option: string) {
@@ -151,6 +167,7 @@ const correctCount = computed(
 );
 
 function reset() {
+  resetGen.value++; // invalidate any in-flight acceptSignedIn continuations
   for (const q of questions.value) {
     if (import.meta.client) localStorage.removeItem(storageKey(q.id));
     q.chosen = null;
