@@ -1,0 +1,93 @@
+/* Shared diagram styles for all learning tracks.
+   Inline SVG diagrams use these classes + the theme CSS variables from
+   lesson.css, so they adapt to light/dark automatically and print cleanly.
+
+   Usage in a lesson:
+     <link rel="stylesheet" href="../../assets/diagram.css" />
+     <figure class="diagram"> <svg ...> ... </svg>
+       <figcaption>...</figcaption> </figure>
+
+   Inside the SVG, use the helper classes below instead of hard-coded colors. */
+
+figure.diagram {
+  margin: 1.8rem 0;
+  text-align: center;
+}
+figure.diagram svg {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--card-bg);
+  padding: 0.6rem;
+}
+
+/* SVG primitives (set via class on SVG elements) */
+.d-box {
+  fill: var(--card-bg);
+  stroke: var(--rule);
+  stroke-width: 1.5;
+}
+.d-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.d-box-green {
+  fill: var(--green-soft);
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
+.d-box-yellow {
+  fill: var(--yellow-soft);
+  stroke: #f9ab00;
+  stroke-width: 1.5;
+}
+.d-box-purple {
+  fill: var(--purple-soft);
+  stroke: var(--purple);
+  stroke-width: 1.5;
+}
+.d-box-muted {
+  fill: var(--bg);
+  stroke: var(--rule);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.d-label {
+  fill: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+}
+.d-label-sm {
+  fill: var(--muted);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+}
+.d-label-bold {
+  fill: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+.d-label-accent {
+  fill: var(--accent);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.d-line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  fill: none;
+}
+.d-line-accent {
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: none;
+}
+.d-arrowhead {
+  fill: var(--muted);
+}

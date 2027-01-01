@@ -1,0 +1,149 @@
+<script setup lang="ts">
+// Interactive self-check quiz. Reads its questions from the lesson frontmatter
+// (passed in as `items`), each carrying a stable Question ID. Options are
+// shuffled so position carries no clue; feedback is immediate. Answers persist
+// to localStorage keyed by Question ID — the same key the DB sync layer will
+// use later, so progress migrates cleanly.
+
+interface QuizQuestion {
+  id: string;
+  q: string;
+  a: string[];
+  correct: number;
+}
+
+const { items = [] } = defineProps<{ items?: QuizQuestion[] }>();
+
+const STORE_PREFIX = "learning-quiz:";
+
+interface SavedAnswer {
+  chosen: string;
+  correct: boolean;
+  at: number;
+}
+
+function storageKey(id: string) {
+  return STORE_PREFIX + id;
+}
+
+function loadSaved(id: string): SavedAnswer | null {
+  if (!import.meta.client) return null;
+  try {
+    const raw = localStorage.getItem(storageKey(id));
+    return raw ? (JSON.parse(raw) as SavedAnswer) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveAnswer(id: string, value: SavedAnswer) {
+  if (!import.meta.client) return;
+  try {
+    localStorage.setItem(storageKey(id), JSON.stringify(value));
+  } catch {
+    // ignore quota / unavailable storage
+  }
+}
+
+// Stable per-question shuffle of the option order, computed once on mount so it
+// does not reshuffle on every reactive update.
+function shuffle<T>(arr: T[]): T[] {
+  const out = arr.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+interface QuestionState {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctText: string;
+  chosen: string | null;
+}
+
+const questions = ref<QuestionState[]>([]);
+
+onMounted(() => {
+  questions.value = items.map((item) => {
+    const saved = loadSaved(item.id);
+    return {
+      id: item.id,
+      prompt: item.q,
+      options: shuffle(item.a),
+      correctText: item.a[item.correct]!,
+      chosen: saved?.chosen ?? null,
+    };
+  });
+});
+
+function choose(qi: number, option: string) {
+  const state = questions.value[qi];
+  if (!state || state.chosen !== null) return;
+  state.chosen = option;
+  saveAnswer(state.id, {
+    chosen: option,
+    correct: option === state.correctText,
+    at: Date.now(),
+  });
+}
+
+function optionClass(state: QuestionState, option: string) {
+  if (state.chosen === null) return "quiz-opt";
+  if (option === state.correctText) return "quiz-opt right";
+  if (option === state.chosen) return "quiz-opt wrong";
+  return "quiz-opt";
+}
+
+const answered = computed(() => questions.value.filter((q) => q.chosen !== null).length);
+const correctCount = computed(
+  () => questions.value.filter((q) => q.chosen === q.correctText).length,
+);
+
+function reset() {
+  for (const q of questions.value) {
+    if (import.meta.client) localStorage.removeItem(storageKey(q.id));
+    q.chosen = null;
+    q.options = shuffle(q.options);
+  }
+}
+</script>
+
+<template>
+  <div class="quiz">
+    <h3>Check yourself</h3>
+    <p class="quiz-hint">
+      Answer from memory before you look back at the lesson. Your progress is saved.
+    </p>
+
+    <div class="quiz-score">
+      <span>Answered {{ answered }} / {{ questions.length }} · {{ correctCount }} correct</span>
+      <button v-if="answered > 0" type="button" class="quiz-reset" @click="reset">Reset</button>
+    </div>
+
+    <div v-for="(state, qi) in questions" :key="state.id" class="quiz-q">
+      <p class="quiz-prompt"><strong>Q{{ qi + 1 }}.</strong> {{ state.prompt }}</p>
+      <div class="quiz-opts">
+        <button
+          v-for="option in state.options"
+          :key="option"
+          type="button"
+          :class="optionClass(state, option)"
+          :disabled="state.chosen !== null"
+          @click="choose(qi, option)"
+        >
+          {{ option }}
+        </button>
+      </div>
+      <p
+        v-if="state.chosen !== null"
+        :class="['quiz-fb', state.chosen === state.correctText ? 'ok' : 'no']"
+      >
+        <template v-if="state.chosen === state.correctText">Correct.</template>
+        <template v-else>Not quite. The answer is: "{{ state.correctText }}".</template>
+      </p>
+    </div>
+  </div>
+</template>
