@@ -13,8 +13,9 @@ version and harder to reason about.
 
 Schedule each Question on a fixed Interval Ladder: a wrong Attempt makes it Due again
 (same session / next day); each subsequent correct recall grows the interval
-1d → 3d → 7d → 16d → 35d; any wrong Attempt resets it to the first rung. The Review view
-shows only Due Questions, interleaved across Courses.
+1d → 3d → 7d → 16d → 35d; any wrong Attempt resets it to the first rung. A correct Attempt
+while already on the last rung (35d) stays there and is due again in 35 days. The Review
+view shows only Due Questions, interleaved across Courses.
 
 Store the full Attempt history and the current rung, so the algorithm can later evolve to
 full ease-factor SM-2 without a data migration.

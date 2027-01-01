@@ -33,16 +33,34 @@ Question text lives only in the content layer. The database references Questions
 - `learners` — `(id, github_id, handle, created_at)`.
 
 A new Attempt appends a row and recomputes that Question's Review Card: correct → advance
-rung and push `due_at` out; wrong → reset rung to 0 and make Due.
+one rung (capped at the last rung, 4) and push `due_at` out by that rung's interval;
+wrong → reset rung to 0 and make Due. A correct Attempt while already at rung 4 stays at
+rung 4 and is due again in 35 days.
 
 ## Sync (local-first)
 
-1. Learner answers a Question → applied to local Pinia state immediately (instant feedback).
+Each Attempt carries a client-generated identifier (UUID), set once when the learner
+answers and reused on every retry. That identifier is the idempotency key and the
+cross-device ordering tiebreaker.
+
+1. Learner answers a Question → the pending Attempt (with its UUID and client answer time)
+   is written to **durable local storage (IndexedDB)** first, then the UI shows it as
+   accepted and local Pinia state updates. Durability-before-acceptance means a reload
+   before reconnecting never loses the Attempt.
 2. A background request posts the Attempt to a server route.
-3. The server appends the Attempt and updates the Review Card; returns the authoritative
-   Review Card.
-4. On reconnect, queued Attempts flush in order. Conflicts resolve last-write-wins per
-   Question.
+3. The server, in **one transaction**, appends the Attempt (ignoring a duplicate UUID) and
+   recomputes the Review Card, then returns the authoritative Review Card. On success the
+   client clears that Attempt from IndexedDB.
+4. On reload or reconnect, pending Attempts are restored from IndexedDB and replayed in
+   order. Because the server ignores a repeated UUID, replaying an already-committed
+   Attempt is a no-op.
+
+**Ordering and convergence.** Attempts are append-only and never discarded. The server
+orders all Attempts for a Question by **client answer time** (UUID breaking ties) and
+recomputes the Review Card by applying them in that order. The current rung therefore
+follows from the last Attempt in that order, and is identical no matter which device syncs
+first — so offline answers on two devices converge. "Last-write-wins" describes this
+derived Review Card, not the Attempts.
 
 ## Review
 
@@ -52,8 +70,9 @@ Attempt and reschedules it like any other answer.
 
 ## Rollout plan
 
-Incremental, in this same repo, each step a branch + PR with CI (`vp check`, `vp test`)
-and a Vercel preview. The old static site stays live on GitHub Pages until cutover.
+Incremental, in this same repo, each step a branch + PR with CI (`vp check`, `nuxt
+typecheck`, `vp test`) and a Vercel preview. The old static site stays live on GitHub
+Pages until cutover.
 
 1. **docs** — this document, ADRs, glossary. *(current branch)*
 2. **scaffold** — Nuxt + TS + pnpm; adopt Vite+; CI workflow; Vercel project.
@@ -64,7 +83,12 @@ and a Vercel preview. The old static site stays live on GitHub Pages until cutov
 6. **sync** — local-first Pinia layer + background sync + offline queue.
 7. **review** — Interval Ladder scheduler + Due Review view.
 8. **port-gcp** — migrate the 19 GCP lessons to the proven pattern.
-9. **cutover** — point production at the Nuxt app; retire the static files and GitHub Pages.
+9. **import-legacy** — a one-time client-side import that reads the old static site's
+   `localStorage` answers (keyed by path + quiz index + djb2 hash of question text) and
+   maps them onto the new Question IDs, so a returning learner keeps their existing
+   answers. Runs against the GitHub Pages origin's storage before it is retired.
+10. **cutover** — point production at the Nuxt app; retire the static files and GitHub
+    Pages.
 
 Micro-frontends is the proving ground: the full vertical slice (auth → db → sync → review)
 ships for it before GCP is ported.

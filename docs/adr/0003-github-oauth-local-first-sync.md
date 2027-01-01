@@ -6,20 +6,35 @@ Status: Accepted
 ## Context
 
 Cross-device sync requires knowing who the learner is. The app is single-learner in
-practice. We also want the snappy, offline-tolerant feel the current localStorage version
-has, rather than blocking the UI on every network write.
+practice, but a single learner can still answer the same Question offline on two devices —
+a genuine concurrent edit. We also want the snappy, offline-tolerant feel the current
+static site has, where each answer is written to `localStorage` immediately and restored on
+reload (`assets/quiz.js`).
 
 ## Decision
 
-Authenticate with GitHub OAuth via `nuxt-auth-utils` (one provider). Apply every answer
-optimistically to local state first, then sync to the server in the background. The server
-is the source of truth; conflicts resolve last-write-wins per Question.
+Authenticate with GitHub OAuth via `nuxt-auth-utils` (one provider).
+
+Apply every answer local-first, with these guarantees (detailed in `docs/design.md`):
+
+- **Durable before accepted.** A pending Attempt is written to durable local storage
+  (IndexedDB) *before* the UI shows it as accepted, and restored on reload, so a reload
+  before reconnecting never loses it.
+- **Idempotent.** The client assigns each Attempt a stable identifier once and reuses it on
+  every retry. The server applies a given identifier at most once; a repeated identifier
+  leaves both the `attempts` row and the Review Card unchanged.
+- **Atomic.** Appending the Attempt and updating its Review Card commit in one transaction.
+- **Ordered, then last-write-wins on the Review Card.** Attempts are append-only and never
+  discarded. The server orders all Attempts for a Question by client answer time and
+  recomputes the Review Card by applying them in that order; the last Attempt in that order
+  therefore determines the current rung. "Last-write-wins" applies to the derived Review
+  Card, not to Attempts.
 
 ## Consequences
 
 - No passwords to store or hash; lowest-friction login for a GitHub user.
-- The app keeps working offline and on flaky connections; answers are never lost to a
-  dropped request.
-- Last-write-wins is sufficient because there are no genuine concurrent edits for a
-  single learner.
+- The app keeps working offline and on flaky connections; a pending Attempt survives a
+  reload and a dropped response because it is stored durably and replayed idempotently.
+- A single deterministic ordering key (client answer time) makes the Review Card the same
+  regardless of which device syncs first, so offline answers on two devices converge.
 - Adding a second auth provider later is possible but out of scope now.

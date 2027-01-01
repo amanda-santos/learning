@@ -19,6 +19,8 @@ pnpm as the package manager.
 
 - One command surface (`vp check`, `vp test`, `vp run dev/build`) for the whole stack.
 - Fast lint/format/type-check (Oxlint/Oxfmt/tsgo) keeps CI quick.
+- `vp check`'s type-check does not cover Vue single-file components, so CI also runs
+  `nuxt typecheck` (vue-tsc) to catch type errors in `.vue` files.
 - Nuxt's SSR/Nitro build stays Nuxt's; `vp build` does not replace it.
 - We follow the Vite+ migrate flow to adopt `vp` on the scaffolded Nuxt app, keeping the
   prerequisites (Vite 7+, Vitest 4+) it requires.
