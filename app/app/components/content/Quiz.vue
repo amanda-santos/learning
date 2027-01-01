@@ -14,6 +14,8 @@ interface QuizQuestion {
 
 const { items = [] } = defineProps<{ items?: QuizQuestion[] }>();
 
+const { loggedIn, user } = useUserSession();
+
 const STORE_PREFIX = "learning-quiz:";
 
 interface SavedAnswer {
@@ -65,6 +67,11 @@ interface QuestionState {
 }
 
 const questions = ref<QuestionState[]>([]);
+// Question ids whose answer is being durably enqueued (blocks a second click).
+const pending = ref(new Set<string>());
+// Bumped on Reset, so an in-flight acceptSignedIn continuation can tell its
+// work is stale and skip restoring a cleared selection.
+const resetGen = ref(0);
 
 onMounted(() => {
   questions.value = items.map((item) => {
@@ -77,17 +84,74 @@ onMounted(() => {
       chosen: saved?.chosen ?? null,
     };
   });
+
+  // Replay any Attempts that were queued but not yet synced (e.g. answered
+  // offline, then reloaded) in the background.
+  const learnerId = user.value?.learnerId;
+  if (loggedIn.value && learnerId) void flushAttempts(learnerId);
+
+  // Flush again when connectivity returns, so an answer that failed to sync
+  // offline is retried without needing another answer or a reload.
+  if (import.meta.client) window.addEventListener("online", onOnline);
 });
+
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener("online", onOnline);
+});
+
+function onOnline() {
+  const learnerId = user.value?.learnerId;
+  if (loggedIn.value && learnerId) void flushAttempts(learnerId);
+}
 
 function choose(qi: number, option: string) {
   const state = questions.value[qi];
   if (!state || state.chosen !== null) return;
+  // Block a second click on this question while its enqueue is in flight.
+  if (pending.value.has(state.id)) return;
+  const isCorrect = option === state.correctText;
+  const answeredAt = new Date().toISOString();
+  const learnerId = user.value?.learnerId;
+
+  // Signed-in: the Attempt must be durably queued before the answer counts as
+  // accepted (durability-before-acceptance, ADR 0003). Enqueue first; only on
+  // success do we lock the selection and save it locally, then sync.
+  if (loggedIn.value && learnerId) {
+    void acceptSignedIn(state, option, {
+      id: crypto.randomUUID(),
+      learnerId,
+      questionId: state.id,
+      chosen: option,
+      isCorrect,
+      answeredAt,
+    });
+    return;
+  }
+
+  // Signed-out: accept immediately with local persistence for instant feedback.
   state.chosen = option;
-  saveAnswer(state.id, {
-    chosen: option,
-    correct: option === state.correctText,
-    at: Date.now(),
-  });
+  saveAnswer(state.id, { chosen: option, correct: isCorrect, at: Date.now() });
+}
+
+async function acceptSignedIn(state: QuestionState, option: string, attempt: PendingAttempt) {
+  const gen = resetGen.value; // capture; Reset bumps this
+  pending.value = new Set(pending.value).add(state.id);
+  try {
+    await enqueueAttempt(attempt); // durable before accepted
+  } catch {
+    // Enqueue failed: leave the question unanswered so the learner can retry.
+    return;
+  } finally {
+    const next = new Set(pending.value);
+    next.delete(state.id);
+    pending.value = next;
+  }
+  // The Attempt is committed, so always sync it. But if Reset ran while we
+  // awaited, skip restoring the (now-cleared) selection and local save.
+  void flushAttempts(attempt.learnerId);
+  if (gen !== resetGen.value) return;
+  state.chosen = option;
+  saveAnswer(state.id, { chosen: option, correct: attempt.isCorrect, at: Date.now() });
 }
 
 function optionClass(state: QuestionState, option: string) {
@@ -103,6 +167,7 @@ const correctCount = computed(
 );
 
 function reset() {
+  resetGen.value++; // invalidate any in-flight acceptSignedIn continuations
   for (const q of questions.value) {
     if (import.meta.client) localStorage.removeItem(storageKey(q.id));
     q.chosen = null;
