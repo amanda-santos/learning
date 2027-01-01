@@ -89,8 +89,18 @@ example: an `<img>` tag. Micro-frontends do this with whole UI slices.
 ::glossary-term{term="ESI — Edge Side Includes" tag="Composing & routing"}
 An XML markup (proposed by Akamai/Oracle, 2001) for assembling a page at the CDN/edge. You
 put placeholder tags in a template and the CDN fetches each fragment and substitutes it in
-before serving the page — transclusion at the edge. Every CDN implements ESI a bit
-differently, so multi-CDN or porting means refactors, which is why it is not widely used.
+before serving the page — transclusion at the edge. Example:
+
+```xml
+<body>
+  <esi:include src="https://cdn.acme.com/header" />
+  <esi:include src="https://cdn.acme.com/catalog" />
+</body>
+```
+
+Each `esi:include` is replaced at the edge by the fragment at that URL. Drawback: every
+CDN implements ESI a bit differently, so multi-CDN or porting means refactors, which is
+why it is not widely used.
 ::
 
 ::glossary-term{term="Module Federation" tag="Composing & routing · In practice"}

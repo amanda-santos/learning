@@ -2,7 +2,8 @@
 
 A personal, interactive study workspace. Each course is a set of short lessons with diagrams
 and self-check quizzes. Sign in to sync your progress across devices and have questions you
-miss resurfaced on a spaced-repetition schedule.
+miss resurfaced on a spaced-repetition schedule. Answers submitted while signed out are
+stored only in local storage and are not synced when you sign in.
 
 **Live site:** https://amanda-learns.vercel.app
 
@@ -37,3 +38,5 @@ pnpm run ci           # all of the above, as CI runs it
 
 Local runs need `app/.env` with `DATABASE_URL`, `NUXT_OAUTH_GITHUB_CLIENT_ID`,
 `NUXT_OAUTH_GITHUB_CLIENT_SECRET`, and `NUXT_APP_SECRET` (see `docs/adr/0003` and `0005`).
+After configuring `app/.env`, run `pnpm run db:migrate` from `app/` so a fresh database has
+the required tables (including `learners`) before GitHub sign-in.
