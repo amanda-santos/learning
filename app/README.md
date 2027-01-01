@@ -27,5 +27,5 @@ alongside it (see ADR 0005).
 
 The app lives in this `app/` subdirectory; the repo root still hosts the legacy static
 site until cutover. When creating the Vercel project, set **Root Directory** to `app`
-(a Vercel project setting). The framework preset is `nuxtjs`; build and install commands
-are in the repo-root `vercel.json`.
+(a Vercel project setting). Vercel then reads `app/vercel.json` (framework preset
+`nuxtjs`, plus build and install commands) from that root.
