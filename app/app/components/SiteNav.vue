@@ -28,6 +28,7 @@ async function logout() {
 
       <div class="site-nav-actions">
         <template v-if="loggedIn">
+          <NuxtLink class="site-nav-link" to="/review">Review</NuxtLink>
           <span class="site-nav-user">{{ user?.handle }}</span>
           <button type="button" class="site-nav-btn" @click="logout">Sign out</button>
         </template>
