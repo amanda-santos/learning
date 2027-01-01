@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel superseded runs on the same ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check · typecheck · test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs Vite+, the project Node.js, the package manager, and deps
+      # (runs `vp install` by default), with package-manager caching.
+      - uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          node-version: "24"
+          cache: true
+          working-directory: app
+
+      # Vite+ owns lint + format + type-check (Oxlint/Oxfmt/tsgo).
+      - run: vp check
+
+      # vp check does not type-check Vue SFCs; nuxt typecheck (vue-tsc) does.
+      - run: nuxt typecheck
+
+      # Unit tests via Vitest (Vite+ built-in).
+      - run: vp test run
