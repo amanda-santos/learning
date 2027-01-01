@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MFE · Ch.1 · Not a silver bullet</title>
+<link rel="stylesheet" href="../../assets/lesson.css" />
+<link rel="stylesheet" href="../../assets/diagram.css" />
+</head>
+<body>
+<script src="../../assets/theme.js"></script>
+<script src="../../assets/site-nav.js"></script>
+
+<p class="kicker">Building Micro-Frontends · Ch. 1 · Lesson 3 of 3</p>
+<h1>Not a silver bullet</h1>
+<p>
+  The author closes Chapter 1 with a warning he says he "cannot stress enough": micro-frontends add real
+  complexity, technical <em>and</em> organizational, and plenty of projects fail from adopting them when
+  they shouldn't. The skill this lesson builds is the one that separates architects from pattern-chasers —
+  <strong>deciding when micro-frontends fit, and being willing to say "not here."</strong>
+</p>
+
+<div class="note">
+  <strong>Where this fits your mission</strong>
+  Knowing a pattern is easy; knowing when <em>not</em> to use it is the senior move. This lesson gives you
+  the fit checklist and the trade-off mindset you can bring straight into a real architecture review.
+</div>
+
+<h2>The challenges that are unique to the frontend</h2>
+<p>
+  Most microservices principles map cleanly, but runtime UI composition creates four problems the backend
+  doesn't face in the same way. Each needs a deliberate answer before you start.
+</p>
+
+<div class="cards">
+  <div class="card"><span class="n">1</span><h4>Shared state</h4>
+    <p>Sessions, auth tokens, cart contents shared across independently deployed slices. Needs strong
+    boundaries and disciplined communication — otherwise tight coupling quietly undoes the modularity you
+    were buying.</p></div>
+  <div class="card"><span class="n">2</span><h4>Routing</h4>
+    <p>Coordinating navigation across slices, especially mixing global and local routing, can fragment the
+    logic and create brittle integrations if it isn't handled systematically.</p></div>
+  <div class="card"><span class="n">3</span><h4>Performance monitoring</h4>
+    <p>Composing many slices at runtime inflates bundle sizes and network requests. You mitigate with
+    smart caching, lazy-loading, and shared dependency management — but you must watch it constantly.</p></div>
+  <div class="card"><span class="n">4</span><h4>UX consistency</h4>
+    <p>Independent teams drift. Without a shared design system and visual governance, small differences in
+    layout, styling and behaviour accumulate into a disjointed experience.</p></div>
+</div>
+
+<div class="note future">
+  <strong>The through-line of all four</strong>
+  Every challenge is solved by the same trio: <strong>well-defined API and UI contracts</strong>,
+  <strong>shared platform guidelines</strong>, and <strong>robust automation</strong>. Micro-frontends
+  need technical boundaries <em>and</em> organizational alignment — the org chart is part of the
+  architecture.
+</div>
+
+<h2>When micro-frontends actually fit</h2>
+<p>The book lists four circumstances where they're a sensible option. If few of these are true for you,
+the cheaper monolith or plain SPA probably wins.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 680 210" role="img" aria-label="Four fit conditions shown as green boxes: iterative long-term maintenance, large development team, multi-tenant applications, replacing a legacy project iteratively. A separate muted box warns: otherwise a monolith or SPA may be the better call.">
+  <text x="340" y="24" text-anchor="middle" class="d-label-bold">Micro-frontends are a sensible option when…</text>
+
+  <rect x="30" y="46" width="300" height="50" rx="8" class="d-box-green"/>
+  <text x="46" y="68" class="d-label">Iterative, long-term maintenance</text>
+  <text x="46" y="86" class="d-label-sm">platforms meant to live for years</text>
+
+  <rect x="350" y="46" width="300" height="50" rx="8" class="d-box-green"/>
+  <text x="366" y="68" class="d-label">A large development team</text>
+  <text x="366" y="86" class="d-label-sm">many people / distributed teams</text>
+
+  <rect x="30" y="108" width="300" height="50" rx="8" class="d-box-green"/>
+  <text x="46" y="130" class="d-label">Multi-tenant applications</text>
+  <text x="46" y="148" class="d-label-sm">many tenants, varied needs</text>
+
+  <rect x="350" y="108" width="300" height="50" rx="8" class="d-box-green"/>
+  <text x="366" y="130" class="d-label">Replacing a legacy project</text>
+  <text x="366" y="148" class="d-label-sm">iteratively, not big-bang</text>
+
+  <rect x="30" y="170" width="620" height="30" rx="6" class="d-box-muted"/>
+  <text x="340" y="190" text-anchor="middle" class="d-label-accent">otherwise → a monolith or SPA is likely the better, cheaper call</text>
+</svg>
+<figcaption>Four green lights. Micro-frontends are one more option on the menu, not the default.</figcaption>
+</figure>
+
+<div class="note key">
+  <strong>The motto to leave Chapter 1 with</strong>
+  The author quotes <em>Software Architecture: The Hard Parts</em>: "Don't try to find the best design in
+  software architecture; instead, strive for the <strong>least worst combination of trade-offs</strong>."
+  If the drawbacks outweigh the benefits for your project, choosing <em>not</em> to use micro-frontends is
+  a correct architectural answer.
+</div>
+
+<div class="note tip">
+  <strong>How to use this in a real review</strong>
+  Count the green lights, name the four challenges you'd have to fund (contracts, guidelines, automation,
+  design system), and weigh them against the independence you'd gain. State the trade-off out loud. That
+  sentence — "we gain X, we pay Y, and here's why it's worth it (or not)" — is the deliverable.
+</div>
+
+<h2>Check yourself</h2>
+<p>Answer from memory. Progress is saved in your browser.</p>
+
+<div class="quiz" data-quiz='[
+  {"q":"According to the book, micro-frontends are best described as?","a":["Not silver bullet","Always correct","Never worth it","One size fits"],"correct":0},
+  {"q":"Which is listed as a unique frontend challenge to solve?","a":["Sharing the state","Writing the SQL","Sizing the VM","Indexing a table"],"correct":0},
+  {"q":"Runtime composition most directly inflates which two things?","a":["Bundles, requests","Teams, budgets","Tables, indexes","Tokens, routes"],"correct":0},
+  {"q":"UX drift between teams is best prevented by a shared what?","a":["A design system","A single repo","A global store","A test runner"],"correct":0},
+  {"q":"All four challenges share a fix built on contracts plus?","a":["Guidelines, autom","Bigger servers","More managers","Faster laptops"],"correct":0},
+  {"q":"Which is a listed circumstance where they fit well?","a":["A large dev team","A tiny weekend app","A static brochure","A one-off script"],"correct":0},
+  {"q":"Replacing a legacy project should be done in which manner?","a":["Iteratively now","One big-bang cut","Never at all so","Purely by hand"],"correct":0},
+  {"q":"The closing motto says to aim for the least worst what?","a":["Set of trade-offs","Amount of code","Number of teams","Count of slices"],"correct":0}
+]'></div>
+
+<div class="source">
+  <strong>Primary source</strong><br />
+  Luca Mezzalira, <em>Building Micro-Frontends</em>, 2nd ed. (O'Reilly, 2025) — <strong>Chapter 1</strong>,
+  sections "Challenges Unique to Micro-Frontends" &rarr; "Micro-Frontends Are Not a Silver Bullet" &rarr;
+  "Summary" (pp. 13&ndash;15). The closing quote is from Ford, Richards, Sadalage &amp; Dehghani,
+  <em>Software Architecture: The Hard Parts</em>.
+</div>
+
+<div class="ask">
+  <strong>Stuck or curious?</strong> Ask your teacher (me): "score my project against the four fit
+  conditions", or "give me a case where micro-frontends were the wrong choice and why."
+</div>
+
+<div class="lesson-nav">
+  <a href="./0007-microservices-principles-on-the-frontend.html">← Lesson 2: The seven principles</a>
+  <a href="./0009-chapter-1-review.html">Chapter 1 — review &amp; mind map →</a>
+</div>
+
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>
