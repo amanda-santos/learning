@@ -1,0 +1,224 @@
+<script setup lang="ts">
+// The Review: cross-course practice of Due questions. Questions the learner got
+// wrong (or that have come due again) are resurfaced here, interleaved across
+// courses, so they can re-train them. Answering reschedules the question via the
+// same sync flow as a lesson quiz.
+
+useHead({ title: "Review · Learning" });
+
+const { loggedIn, user } = useUserSession();
+
+interface DueCard {
+  questionId: string;
+  rung: number;
+  dueAt: string;
+}
+interface ReviewItem {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctText: string;
+  course: string;
+  courseTitle: string;
+  chosen: string | null;
+}
+
+// All questions across every lesson, flattened into a lookup by Question ID, so
+// a Due card (which only carries the id) can resolve its prompt + options.
+const { data: lessons } = await useAsyncData("review-lessons", () =>
+  queryCollection("lessons").all(),
+);
+
+const questionIndex = computed(() => {
+  const index = new Map<
+    string,
+    { prompt: string; options: string[]; correctText: string; course: string; courseTitle: string }
+  >();
+  for (const lesson of lessons.value ?? []) {
+    for (const q of lesson.quiz ?? []) {
+      index.set(q.id, {
+        prompt: q.q,
+        options: q.a,
+        correctText: q.a[q.correct]!,
+        course: lesson.course,
+        courseTitle: lesson.courseTitle,
+      });
+    }
+  }
+  return index;
+});
+
+const items = ref<ReviewItem[]>([]);
+const loading = ref(true);
+
+function shuffle<T>(arr: T[]): T[] {
+  const out = arr.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+async function loadDue() {
+  loading.value = true;
+  try {
+    const { due } = await $fetch<{ due: DueCard[] }>("/api/review/due");
+    // Resolve each due card to its question; skip any whose content no longer
+    // exists (e.g. a question removed from a lesson).
+    const resolved: ReviewItem[] = [];
+    for (const card of due) {
+      const q = questionIndex.value.get(card.questionId);
+      if (!q) continue;
+      resolved.push({
+        id: card.questionId,
+        prompt: q.prompt,
+        options: shuffle(q.options),
+        correctText: q.correctText,
+        course: q.course,
+        courseTitle: q.courseTitle,
+        chosen: null,
+      });
+    }
+    // Interleave across courses so practice mixes topics rather than blocking.
+    items.value = interleaveByCourse(resolved);
+  } finally {
+    loading.value = false;
+  }
+}
+
+// Round-robin the items across their courses, so consecutive questions tend to
+// come from different courses.
+function interleaveByCourse(list: ReviewItem[]): ReviewItem[] {
+  const byCourse = new Map<string, ReviewItem[]>();
+  for (const item of list) {
+    const bucket = byCourse.get(item.course) ?? [];
+    bucket.push(item);
+    byCourse.set(item.course, bucket);
+  }
+  const buckets = [...byCourse.values()];
+  const out: ReviewItem[] = [];
+  let added = true;
+  while (added) {
+    added = false;
+    for (const bucket of buckets) {
+      const next = bucket.shift();
+      if (next) {
+        out.push(next);
+        added = true;
+      }
+    }
+  }
+  return out;
+}
+
+onMounted(() => {
+  if (loggedIn.value) void loadDue();
+  else loading.value = false;
+});
+
+async function answer(item: ReviewItem, option: string) {
+  if (item.chosen !== null) return;
+  const learnerId = user.value?.learnerId;
+  if (!learnerId) return;
+
+  const attempt = {
+    id: crypto.randomUUID(),
+    learnerId,
+    questionId: item.id,
+    chosen: option,
+    isCorrect: option === item.correctText,
+    answeredAt: new Date().toISOString(),
+  };
+  try {
+    await enqueueAttempt(attempt); // durable before accepted
+  } catch {
+    return;
+  }
+  item.chosen = option;
+  void flushAttempts(learnerId);
+}
+
+function optionClass(item: ReviewItem, option: string) {
+  if (item.chosen === null) return "quiz-opt";
+  if (option === item.correctText) return "quiz-opt right";
+  if (option === item.chosen) return "quiz-opt wrong";
+  return "quiz-opt";
+}
+
+const remaining = computed(() => items.value.filter((i) => i.chosen === null).length);
+</script>
+
+<template>
+  <div>
+    <SiteNav />
+    <ThemeToggle />
+
+    <p class="kicker">Spaced repetition</p>
+    <h1>Review</h1>
+
+    <template v-if="!loggedIn">
+      <p>Sign in to track what you get wrong and have it resurfaced here for practice over time.</p>
+      <p><a class="site-nav-btn" href="/auth/github">Sign in with GitHub</a></p>
+    </template>
+
+    <template v-else-if="loading">
+      <p>Loading your due questions…</p>
+    </template>
+
+    <template v-else-if="items.length === 0">
+      <div class="note tip">
+        <strong>Nothing due right now.</strong>
+        Answer quiz questions in the lessons; the ones you miss come back here on a spaced schedule
+        (1, 3, 7, 16, then 35 days as you keep getting them right).
+      </div>
+    </template>
+
+    <template v-else>
+      <p>
+        {{ remaining }} of {{ items.length }} left. These are questions that have come due,
+        interleaved across your courses.
+      </p>
+      <div class="quiz">
+        <div v-for="(item, i) in items" :key="item.id" class="quiz-q">
+          <p class="quiz-prompt">
+            <strong>Q{{ i + 1 }}.</strong> {{ item.prompt }}
+            <span class="review-course">{{ item.courseTitle }}</span>
+          </p>
+          <div class="quiz-opts">
+            <button
+              v-for="option in item.options"
+              :key="option"
+              type="button"
+              :class="optionClass(item, option)"
+              :disabled="item.chosen !== null"
+              @click="answer(item, option)"
+            >
+              {{ option }}
+            </button>
+          </div>
+          <p
+            v-if="item.chosen !== null"
+            :class="['quiz-fb', item.chosen === item.correctText ? 'ok' : 'no']"
+          >
+            <template v-if="item.chosen === item.correctText">Correct.</template>
+            <template v-else>Not quite. The answer is: "{{ item.correctText }}".</template>
+          </p>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.review-course {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.72rem;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  margin-left: 0.4rem;
+  white-space: nowrap;
+}
+</style>
