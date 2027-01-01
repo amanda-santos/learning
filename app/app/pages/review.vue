@@ -53,6 +53,9 @@ const loading = ref(true);
 const loadError = ref(false);
 // Question ids whose answer is being durably enqueued (blocks a second click).
 const pending = ref(new Set<string>());
+// Monotonic token: only the most recently started load may apply its results,
+// so an overlapping reconnect refresh can't restore an answered card.
+let loadSeq = 0;
 
 function shuffle<T>(arr: T[]): T[] {
   const out = arr.slice();
@@ -71,6 +74,10 @@ async function loadDue() {
   }
   loading.value = true;
   loadError.value = false;
+  const seq = ++loadSeq; // this load's token
+  // Questions the learner has already answered in the current view — keep them
+  // out of a late-finishing load's results so it can't restore an answered card.
+  const answeredIds = new Set(items.value.filter((i) => i.chosen !== null).map((i) => i.id));
   try {
     // Replay any queued answers before fetching, so a card whose answer is
     // still pending isn't re-asked and double-counted. flushAttempts stops
@@ -80,9 +87,15 @@ async function loadDue() {
     const stillQueued = new Set((await pendingAttempts(learnerId)).map((a) => a.questionId));
 
     const { due } = await $fetch<{ due: DueCard[] }>("/api/review/due");
+
+    // A newer load started while we awaited — discard this stale result.
+    if (seq !== loadSeq) return;
+
     const resolved: ReviewItem[] = [];
     for (const card of due) {
       if (stillQueued.has(card.questionId)) continue; // answer pending; don't re-ask
+      if (answeredIds.has(card.questionId)) continue; // answered since this load began
+      if (pending.value.has(card.questionId)) continue; // enqueue in flight
       const q = questionIndex.value.get(card.questionId);
       if (!q) continue; // question no longer exists in content
       resolved.push({
@@ -98,9 +111,9 @@ async function loadDue() {
     // Interleave across courses so practice mixes topics rather than blocking.
     items.value = interleaveByCourse(resolved);
   } catch {
-    loadError.value = true;
+    if (seq === loadSeq) loadError.value = true;
   } finally {
-    loading.value = false;
+    if (seq === loadSeq) loading.value = false;
   }
 }
 
